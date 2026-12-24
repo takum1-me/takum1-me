@@ -236,7 +236,7 @@ export function buildRoastChartSvg(
   out.push(
     `<rect x="${PAD.left}" y="${PAD.top}" width="${PLOT_W}" height="${PLOT_H}" class="frame"/>`,
   );
-  if (legend) out.push(legendMarks());
+  if (legend) out.push(legendMarks(target !== undefined));
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" class="roast-chart" role="img" aria-label="${esc(label)}">`,
@@ -247,12 +247,15 @@ export function buildRoastChartSvg(
   ].join("");
 }
 
-/** 凡例。系列の色と線種をそのまま小さく再現する */
-function legendMarks(): string {
+/**
+ * 凡例。系列の色と線種をそのまま小さく再現する。
+ * 目標カーブを持たないログ（LINK）では「目標」を出さない。
+ */
+function legendMarks(hasTarget: boolean): string {
   const items: [string, string][] = [
     ["line--temp", "豆温度"],
     ["line--mean", "平均温度"],
-    ["line--target", "目標"],
+    ...(hasTarget ? ([["line--target", "目標"]] as [string, string][]) : []),
     ["line--ror", "RoR（右軸）"],
   ];
   const y = PAD.top + PLOT_H + LEGEND_BASELINE;
