@@ -9,7 +9,7 @@ import { mmss, percent, celsius } from "../../../lib/utils/klog";
 import { getAllBeans } from "../../../lib/microcms/beans-list";
 
 /**
- * 焙煎ログの一覧。バッチ ID・豆名・プロファイル・日付で絞り込める。
+ * 焙煎ログの一覧。バッチ ID・豆名・焙煎機・プロファイル・日付で絞り込める。
  * 検索は静的 HTML に対する行フィルタなので、JS が無くても全件は読める。
  */
 const logs = getRoastLogs();
@@ -35,7 +35,7 @@ const rows = logs.map((log) => {
     /** 豆フィルタの照合キー。紐付けの無いログは "none" にまとめる */
     beanKey: log.beanId ?? "none",
     // 検索対象をまとめた 1 本の文字列（小文字化して data 属性に載せる）
-    haystack: [log.batchId, bean, log.profileName, date, log.note]
+    haystack: [log.batchId, bean, log.roaster, log.profileName, date, log.note]
       .filter(Boolean)
       .join(" ")
       .toLowerCase(),
@@ -61,13 +61,13 @@ const beanFilters = [...beanCounts.entries()]
 
 <Layout
   title="焙煎ログ - Beans - takum1.me"
-  description="Kaffelogic nano 7 で焙煎したバッチのログ一覧。"
+  description="いろいろな焙煎機で焼いたバッチのログ一覧。"
 >
   <Container size="frame">
     <PageHeader
       word="Logs"
       title="焙煎ログ"
-      lead="Kaffelogic Nano 7 の焙煎ログです。バッチごとの温度と RoR の推移を残しています。"
+      lead="いろいろな焙煎機で焼いたログです。バッチごとの温度と RoR の推移を残しています。"
     >
       <p slot="aside">
         ID は「ログ番号-焙煎日」です。<br />
@@ -116,7 +116,7 @@ const beanFilters = [...beanCounts.entries()]
           <input
             type="search"
             id="log-search"
-            placeholder="バッチ ID / 豆 / プロファイル / 日付"
+            placeholder="バッチ ID / 豆 / 焙煎機 / プロファイル / 日付"
             autocomplete="off"
           />
         </label>
@@ -153,6 +153,7 @@ const beanFilters = [...beanCounts.entries()]
                       </span>
                       <span class="logs__meta">
                         {row.date}
+                        {row.roaster && ` · ${row.roaster}`}
                         {row.profileName && ` · ${row.profileName}`}
                       </span>
                     </span>

@@ -42,8 +42,13 @@ const roastedAt = record.roastedAt
     })
   : undefined;
 
+// カラーチェンジを記録していないログでは、関係する行ごと出さない
+const hasColourChange = metrics.colourChangeSec !== undefined;
+
 const metricRows: [string, string][] = [
-  ["カラーチェンジ", mmss(metrics.colourChangeSec)],
+  ...(hasColourChange
+    ? [["カラーチェンジ", mmss(metrics.colourChangeSec)] as [string, string]]
+    : []),
   ["1 ハゼ", mmss(metrics.firstCrackSec)],
   ["DTR", percent(metrics.developmentPercent)],
   // 焙煎終了の時刻と同じ値なので、行はこちらに寄せる
@@ -53,8 +58,12 @@ const metricRows: [string, string][] = [
 ];
 
 const phaseRows: [string, string][] = [
-  ["ドライ", mmss(metrics.dryingSec)],
-  ["メイラード", mmss(metrics.maillardSec)],
+  ...(hasColourChange
+    ? ([
+        ["ドライ", mmss(metrics.dryingSec)],
+        ["メイラード", mmss(metrics.maillardSec)],
+      ] as [string, string][])
+    : []),
   ["デベロップメント", mmss(metrics.developmentSec)],
 ];
 
@@ -63,9 +72,7 @@ const recordRows = (
   [
     ["焙煎レベル", numeric(log, "roasting_level", 2)],
     ["室温", numeric(log, "ambient_temperature", 1, "°C")],
-    // model ヘッダは <機種>/<地域>/<製造番号> の形で機体のシリアルを含むので、
-    // メーカー名だけに丸めて出す
-    ["機種", log.header.model ? "Kaffelogic" : undefined],
+    ["焙煎機", record.roaster],
   ] as [string, string | undefined][]
 ).filter((row): row is [string, string] => Boolean(row[1]));
 
@@ -84,6 +91,7 @@ function numeric(
 const description = [
   bean?.name,
   roastedAt,
+  record.roaster,
   `1ハゼ ${mmss(metrics.firstCrackSec)}`,
   `Dev ${percent(metrics.developmentPercent)}`,
 ]

@@ -326,6 +326,23 @@ export function stripMachineSerial(text: string): string {
   return text.replace(/^model:[^\r\n]*/m, "model:Kaffelogic");
 }
 
+/**
+ * ログから焙煎機の名前を決める。分からなければ undefined。
+ *
+ * LINK と Nano 7 は model ヘッダの型番が同じ（どちらも KN1007B）なので、
+ * 型番ではなくプロファイルの系統とログの拡張子（LINK は .nlog）で見分ける。
+ */
+export function roasterName(log: KlogLog): string | undefined {
+  const { profile_family, log_file_name, model } = log.header;
+  if (
+    /^Nucleus Link/i.test(profile_family ?? "") ||
+    /\.nlog$/i.test(log_file_name?.trim() ?? "")
+  )
+    return "Nucleus LINK";
+  if (model) return "Kaffelogic Nano 7";
+  return undefined;
+}
+
 /** 秒 → "m:ss"。未定義は "–" */
 export function mmss(sec: number | undefined): string {
   if (sec === undefined || Number.isNaN(sec)) return "–";

@@ -4,6 +4,7 @@ import {
   computeMetrics,
   deriveBatchId,
   parseRoastDate,
+  roasterName,
   stripMachineSerial,
   mmss,
   percent,
@@ -28,6 +29,7 @@ import styles from "./RoastLogUploader.module.css";
 interface BatchMeta {
   beanId?: string | null;
   note?: string;
+  roaster?: string;
 }
 
 /** すでにリポジトリに入っているログ 1 件分 */
@@ -177,6 +179,7 @@ export default function RoastLogUploader({
     for (const entry of entries) {
       if (!entry.batchId || entry.error) continue;
       batches[entry.batchId] = {
+        ...existing[entry.batchId],
         beanId: entry.beanId || null,
         note: entry.note,
       };
@@ -341,6 +344,14 @@ export default function RoastLogUploader({
                 <Stat
                   label="焙煎日時"
                   value={formatDateTime(entry.roastedAt)}
+                />
+                <Stat
+                  label="焙煎機"
+                  value={
+                    (entry.batchId && existing[entry.batchId]?.roaster) ||
+                    (entry.log && roasterName(entry.log)) ||
+                    "—"
+                  }
                 />
                 <Stat
                   label="プロファイル"
