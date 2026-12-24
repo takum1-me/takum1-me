@@ -13,7 +13,7 @@ import manifest from "../data/roast-logs/index.json";
  * 焙煎ログの読み込み（ビルド時のみ）。
  *
  * `.klog` は `src/data/roast-logs/` にコミットしておき、ここでまとめて読む。
- * ファイル名はバッチ ID（`20260627-0023.klog`）に揃える。豆との紐付けと
+ * ファイル名はバッチ ID（`K0049-20260729.klog`）に揃える。豆との紐付けと
  * メモだけは自動で決まらないので、同じディレクトリの `index.json` に置く
  * （どちらも /beans/logs/upload が書き出す）。
  *
@@ -59,7 +59,7 @@ export interface RoastLogRecord extends RoastLogSummary {
   log: KlogLog;
 }
 
-/** ファイル名からバッチ ID（"…/20260627-0023.klog" → "20260627-0023"） */
+/** ファイル名からバッチ ID（"…/K0049-20260729.klog" → "K0049-20260729"） */
 function batchIdFromPath(filePath: string): string {
   return (
     filePath

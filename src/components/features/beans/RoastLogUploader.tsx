@@ -598,7 +598,7 @@ export default function RoastLogUploader({
 }
 
 /**
- * バッチ ID から焙煎機のログ番号だけを取り出す（"0049-20260729" → "0049"）。
+ * バッチ ID から焙煎機の頭文字とログ番号だけを取り出す（"K0049-20260729" → "K0049"）。
  * 次に何番を上げるかはこの番号で見るので、一覧ではここを主役にする。
  */
 function logNumber(batchId: string): string {

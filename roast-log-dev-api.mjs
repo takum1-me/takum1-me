@@ -22,8 +22,8 @@ const run = promisify(execFile);
  *   - git はシェルを介さず execFile で呼ぶ
  */
 
-/** 受け付けるファイル名。バッチ ID は「ログ番号 - 8 桁の焙煎日」 */
-const KLOG_NAME = /^\d{4,}-\d{8}\.klog$/;
+/** 受け付けるファイル名。バッチ ID は「K か L とログ番号 - 8 桁の焙煎日」（番号が無ければ時分） */
+const KLOG_NAME = /^(?:[KL]\d{4,}|\d{4})-\d{8}\.klog$/;
 const MANIFEST_NAME = "index.json";
 
 /** 1 リクエストの上限（.klog は 1 件 60KB ほど） */
