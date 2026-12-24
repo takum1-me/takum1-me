@@ -3,6 +3,7 @@ import {
   computeMetrics,
   deriveBatchId,
   parseRoastDate,
+  roasterName,
   type KlogLog,
   type RoastMetrics,
 } from "./utils/klog";
@@ -12,7 +13,7 @@ import manifest from "../data/roast-logs/index.json";
  * 焙煎ログの読み込み（ビルド時のみ）。
  *
  * `.klog` は `src/data/roast-logs/` にコミットしておき、ここでまとめて読む。
- * ファイル名はバッチ ID（`20260627-0023.klog`）に揃える。豆との紐付けと
+ * ファイル名はバッチ ID（`K0049-20260729.klog`）に揃える。豆との紐付けと
  * メモだけは自動で決まらないので、同じディレクトリの `index.json` に置く
  * （どちらも /beans/logs/upload が書き出す）。
  *
@@ -25,6 +26,8 @@ interface BatchMeta {
   /** microCMS（takum1-coffee）の豆 ID。未設定なら null */
   beanId?: string | null;
   note?: string;
+  /** 焙煎機の名前。ログから分かる名前を上書きしたいときだけ書く */
+  roaster?: string;
 }
 
 const META =
@@ -41,6 +44,8 @@ export interface RoastLogSummary {
   batchId: string;
   /** 焙煎日時（ISO）。ヘッダから取れなければ undefined */
   roastedAt?: string;
+  /** 焙煎機の名前（例: "Nucleus LINK"） */
+  roaster?: string;
   /** 使ったプロファイル名（例: "D-Light"） */
   profileName?: string;
   /** 焙煎レベル（0〜1 の設定値） */
@@ -54,7 +59,7 @@ export interface RoastLogRecord extends RoastLogSummary {
   log: KlogLog;
 }
 
-/** ファイル名からバッチ ID（"…/20260627-0023.klog" → "20260627-0023"） */
+/** ファイル名からバッチ ID（"…/K0049-20260729.klog" → "K0049-20260729"） */
 function batchIdFromPath(filePath: string): string {
   return (
     filePath
@@ -93,6 +98,7 @@ export function getRoastLogs(): RoastLogRecord[] {
     records.push({
       batchId,
       roastedAt: parseRoastDate(log.header.roast_date),
+      roaster: meta.roaster || roasterName(log),
       profileName: log.header.profile_short_name,
       roastingLevel: numberOf(log.header.roasting_level),
       beanId: meta.beanId ?? undefined,

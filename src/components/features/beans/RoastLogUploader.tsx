@@ -4,6 +4,7 @@ import {
   computeMetrics,
   deriveBatchId,
   parseRoastDate,
+  roasterName,
   stripMachineSerial,
   mmss,
   percent,
@@ -28,6 +29,7 @@ import styles from "./RoastLogUploader.module.css";
 interface BatchMeta {
   beanId?: string | null;
   note?: string;
+  roaster?: string;
 }
 
 /** すでにリポジトリに入っているログ 1 件分 */
@@ -177,6 +179,7 @@ export default function RoastLogUploader({
     for (const entry of entries) {
       if (!entry.batchId || entry.error) continue;
       batches[entry.batchId] = {
+        ...existing[entry.batchId],
         beanId: entry.beanId || null,
         note: entry.note,
       };
@@ -341,6 +344,14 @@ export default function RoastLogUploader({
                 <Stat
                   label="焙煎日時"
                   value={formatDateTime(entry.roastedAt)}
+                />
+                <Stat
+                  label="焙煎機"
+                  value={
+                    (entry.batchId && existing[entry.batchId]?.roaster) ||
+                    (entry.log && roasterName(entry.log)) ||
+                    "—"
+                  }
                 />
                 <Stat
                   label="プロファイル"
@@ -587,7 +598,7 @@ export default function RoastLogUploader({
 }
 
 /**
- * バッチ ID から焙煎機のログ番号だけを取り出す（"0049-20260729" → "0049"）。
+ * バッチ ID から焙煎機の頭文字とログ番号だけを取り出す（"K0049-20260729" → "K0049"）。
  * 次に何番を上げるかはこの番号で見るので、一覧ではここを主役にする。
  */
 function logNumber(batchId: string): string {

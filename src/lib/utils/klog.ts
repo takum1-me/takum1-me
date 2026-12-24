@@ -299,17 +299,19 @@ export function parseRoastDate(raw: string | undefined): string | undefined {
 }
 
 /**
- * バッチ ID を導出する（例: "0023-20260627"）。
- * 一意なのは焙煎機が振ったログ番号なので、そちらを先に置いて焙煎日を添える。
+ * バッチ ID を導出する（例: LINK は "L0052-20261221"、Nano 7 は "K0049-20260729"）。
+ * ログ番号は焙煎機ごとに振られて重なるので、焙煎機の頭文字を先に置く。
+ * 同じ焙煎機でも番号が振り直されることがあるので、焙煎日も添える。
  * 同じログからは何度でも同じ ID が出る。
  * ログ番号が取れない場合だけ焙煎時刻の時分で代用する。
  */
 export function deriveBatchId(log: KlogLog): string | undefined {
   const iso = parseRoastDate(log.header.roast_date);
   if (!iso) return undefined;
+  const logNo = log.header.log_file_name?.match(/log(\d+)\.[kn]log/i)?.[1];
   const day = iso.slice(0, 10).replace(/-/g, "");
-  const logNo = log.header.log_file_name?.match(/log(\d+)\.klog/i)?.[1];
-  if (logNo) return `${logNo.padStart(4, "0")}-${day}`;
+  if (logNo)
+    return `${isLinkLog(log) ? "L" : "K"}${logNo.padStart(4, "0")}-${day}`;
   return `${iso.slice(11, 13)}${iso.slice(14, 16)}-${day}`;
 }
 
@@ -324,6 +326,27 @@ export function deriveBatchId(log: KlogLog): string | undefined {
 export function stripMachineSerial(text: string): string {
   // 改行コードは残したいので $ ではなく「改行以外」で止める
   return text.replace(/^model:[^\r\n]*/m, "model:Kaffelogic");
+}
+
+/**
+ * Nucleus LINK のログかどうか。
+ *
+ * LINK と Nano 7 は model ヘッダの型番が同じ（どちらも KN1007B）なので、
+ * 型番ではなくプロファイルの系統とログの拡張子（LINK は .nlog）で見分ける。
+ */
+function isLinkLog(log: KlogLog): boolean {
+  const { profile_family, log_file_name } = log.header;
+  return (
+    /^Nucleus Link/i.test(profile_family ?? "") ||
+    /\.nlog$/i.test(log_file_name?.trim() ?? "")
+  );
+}
+
+/** ログから焙煎機の名前を決める。分からなければ undefined */
+export function roasterName(log: KlogLog): string | undefined {
+  if (isLinkLog(log)) return "Nucleus LINK";
+  if (log.header.model) return "Kaffelogic Nano 7";
+  return undefined;
 }
 
 /** 秒 → "m:ss"。未定義は "–" */
