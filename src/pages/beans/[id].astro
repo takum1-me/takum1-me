@@ -9,7 +9,8 @@ import {
   toArray,
   type Bean,
 } from "../../lib/microcms/beans-list";
-import { countryLabel, roastLabel } from "../../data/bean-meta";
+import { countryLabel } from "../../data/bean-meta";
+import { beanRoasts } from "../../lib/utils/bean-roasts";
 import { getRoastLogLinksByBean } from "../../lib/roast-logs";
 
 /**
@@ -36,10 +37,11 @@ const roastLogs = getRoastLogLinksByBean();
 const origin = toArray(bean.country)
   .map((c) => countryLabel(c).label)
   .join(" / ");
-const roast = toArray(bean.roastLevel).map(roastLabel).join(" / ");
+const roasts = beanRoasts(bean).map(({ label, notes }) =>
+  [label, notes.map((n) => n.label).join(", ")].filter(Boolean).join(": "),
+);
 const summary =
-  bean.expalanation ??
-  [origin, roast, bean.flavorNote].filter(Boolean).join(" / ");
+  bean.expalanation ?? [origin, ...roasts].filter(Boolean).join(" / ");
 ---
 
 <Layout
