@@ -36,6 +36,14 @@ export interface Bean {
   /** カンマ区切りのフレーバーノート（例: "bright, tomato, high acidity"） */
   flavorNote?: string;
   /**
+   * 焙煎度ごとのフレーバーノート（任意。書き方は flavorNote と同じ）。
+   * 同じ豆を複数の焙煎度で焼いたときに使い、入っている焙煎度だけを表示する。
+   */
+  flavorNoteLight?: string;
+  flavorNoteMedium?: string;
+  flavorNoteMediumDark?: string;
+  flavorNoteDark?: string;
+  /**
    * 焙煎日（任意。microCMS 側に日時フィールドを足したら使われる）。
    * 未設定なら /beans/color-tool のカード生成では当日が既定になる。
    */

@@ -18,8 +18,8 @@ import {
 } from "../lib/microcms/beans-list";
 import { fetchNoteRSS, type NoteArticle } from "../lib/note-rss";
 import { loadSongsData } from "../lib/songs-loader";
-import { flavorColors } from "../lib/utils/flavor-color";
-import { processLabel, roastLabel } from "../data/bean-meta";
+import { processLabel } from "../data/bean-meta";
+import { beanRoasts } from "../lib/utils/bean-roasts";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
 // --- データ ---------------------------------------------------------------
@@ -44,14 +44,16 @@ const [beans, articles, worksResponse, songs, photos] = await Promise.all([
 
 // 焙煎中の豆: 焙煎できる豆を優先した並びの先頭
 const roasting = sortBeansForDisplay(beans)[0];
-const roastingNotes = roasting
-  ? flavorColors(roasting.flavorNote, roasting.flavorColors)
-  : [];
+const roastingRoasts = roasting ? beanRoasts(roasting) : [];
+// トップは 1 マスなので、味はいちばん浅い焙煎度のものだけ出す
+const roastingNotes = roastingRoasts[0]?.notes ?? [];
 const roastingMeta = roasting
   ? [
       ...toArray(roasting.process).map(processLabel),
-      ...toArray(roasting.roastLevel).map(roastLabel),
-    ].join(" · ")
+      roastingRoasts.flatMap((r) => r.label ?? []).join(" / "),
+    ]
+      .filter(Boolean)
+      .join(" · ")
   : "";
 
 const latestArticles = articles.slice(0, 3);

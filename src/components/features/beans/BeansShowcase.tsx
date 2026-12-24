@@ -1,14 +1,11 @@
 import React, { useMemo, useState, useEffect, useCallback } from "react";
 import type { Bean } from "../../../lib/microcms/beans-list";
 import { toArray, beanPath } from "../../../lib/microcms/beans-list";
-import {
-  flavorColors,
-  type FlavorColor,
-} from "../../../lib/utils/flavor-color";
+import type { FlavorColor } from "../../../lib/utils/flavor-color";
+import { beanRoasts, type BeanRoast } from "../../../lib/utils/bean-roasts";
 import { flavorWordColors } from "../../../lib/utils/flavor-words";
 import {
   countryLabel,
-  roastLabel,
   processLabel,
   genreLabel,
   varietyLabel,
@@ -78,28 +75,55 @@ const stockLabel = (available: boolean) =>
 /** カード表示に必要な派生データをまとめた型 */
 interface BeanView {
   bean: Bean;
-  notes: FlavorColor[];
+  /** 焙煎度ごとの味。焙煎度を分けていない豆では 1 件 */
+  roasts: BeanRoast[];
   countries: { label: string; flag: string }[];
-  roasts: string[];
   processes: string[];
   genres: string[];
   varieties: string[];
-  firstRoastId: string | undefined;
 }
 
 function toView(bean: Bean): BeanView {
-  const notes = flavorColors(bean.flavorNote, bean.flavorColors);
-  const roastIds = toArray(bean.roastLevel);
   return {
     bean,
-    notes,
+    roasts: beanRoasts(bean),
     countries: toArray(bean.country).map(countryLabel),
-    roasts: roastIds.map(roastLabel),
     processes: toArray(bean.process).map(processLabel),
     genres: toArray(bean.genre).map(genreLabel),
     varieties: toArray(bean.variety).map(varietyLabel),
-    firstRoastId: roastIds[0],
   };
+}
+
+/** 焙煎度の表示名（入っているものだけ） */
+const roastLabels = (view: BeanView) =>
+  view.roasts.flatMap((r) => r.label ?? []);
+
+/** 味を焙煎度ごとに並べる。焙煎度が 1 つの豆では見出しを付けずに味だけ出す */
+function RoastFlavors({
+  roasts,
+  max,
+  className,
+}: {
+  roasts: BeanRoast[];
+  max?: number;
+  className?: string;
+}) {
+  if (roasts.length === 1)
+    return (
+      <FlavorWords notes={roasts[0].notes} max={max} className={className} />
+    );
+  return (
+    <div className={`${styles.roasts}${className ? ` ${className}` : ""}`}>
+      {roasts.map((roast) => (
+        <div key={roast.label}>
+          <span className={`${styles.label} ${styles["roast-label"]}`}>
+            {roast.label}
+          </span>
+          <FlavorWords notes={roast.notes} max={max} />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function BeanModal({
@@ -111,7 +135,8 @@ function BeanModal({
   logs: BeanRoastLogLink[];
   onClose: () => void;
 }) {
-  const { bean, notes } = view;
+  const { bean } = view;
+  const roasts = roastLabels(view);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -134,8 +159,7 @@ function BeanModal({
     specs.push({ label: "品種", value: view.varieties.join(", ") });
   if (view.processes.length)
     specs.push({ label: "精製", value: view.processes.join(", ") });
-  if (view.roasts.length)
-    specs.push({ label: "焙煎度", value: view.roasts.join(", ") });
+  if (roasts.length) specs.push({ label: "焙煎度", value: roasts.join(", ") });
 
   return (
     <div
@@ -173,12 +197,12 @@ function BeanModal({
             <p className={styles.explanation}>{bean.expalanation}</p>
           )}
 
-          {notes.length > 0 && (
+          {view.roasts.some((r) => r.notes.length > 0) && (
             <section className={styles.block}>
               <h3 className={`${styles["block-title"]} grid-heading`}>
                 Flavor
               </h3>
-              <FlavorWords notes={notes} />
+              <RoastFlavors roasts={view.roasts} />
             </section>
           )}
 
@@ -237,8 +261,10 @@ function BeanModal({
 }
 
 function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
-  const { bean, notes } = view;
-  const meta = [...view.processes, ...view.roasts].join(" · ");
+  const { bean } = view;
+  const meta = [...view.processes, roastLabels(view).join(" / ")]
+    .filter(Boolean)
+    .join(" · ");
 
   // リンクとして扱えるように <a>。通常クリックはモーダルを開き、
   // 修飾キー・中クリックはブラウザに任せて別タブで開けるようにする。
@@ -276,7 +302,7 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
         </div>
 
         {/* カードでは味を 3 つまで。残りは豆を開くと全部見られる */}
-        <FlavorWords notes={notes} max={3} className={styles.flavors} />
+        <RoastFlavors roasts={view.roasts} max={3} className={styles.flavors} />
       </div>
     </a>
   );

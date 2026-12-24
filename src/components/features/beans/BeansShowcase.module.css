@@ -106,6 +106,17 @@
   margin-top: auto;
 }
 
+/* 焙煎度ごとに味を分けて並べる */
+.roasts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.roast-label {
+  color: var(--color-ink-faint);
+}
+
 .flag {
   margin-right: 0.35rem;
 }
