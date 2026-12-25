@@ -34,7 +34,7 @@ const rows = logs.map((log) => {
     /** 豆フィルタの照合キー。紐付けの無いログは "none" にまとめる */
     beanKey: log.beanId ?? "none",
     // 検索対象をまとめた 1 本の文字列（小文字化して data 属性に載せる）
-    haystack: [log.batchId, bean, log.roaster, log.profileName, date, log.note]
+    haystack: [log.batchId, bean, log.roaster, date, log.note]
       .filter(Boolean)
       .join(" ")
       .toLowerCase(),
@@ -152,7 +152,7 @@ const beanFilters = [...beanCounts.entries()]
                         {row.bean ?? "豆の紐付けなし"}
                       </span>
                       <span class="logs__meta">
-                        {[row.roaster, row.profileName, logNumber(row.batchId)]
+                        {[row.roaster, logNumber(row.batchId)]
                           .filter(Boolean)
                           .join(" · ")}
                       </span>

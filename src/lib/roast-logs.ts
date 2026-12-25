@@ -46,8 +46,6 @@ export interface RoastLogSummary {
   roastedAt?: string;
   /** 焙煎機の名前（例: "Nucleus LINK"） */
   roaster?: string;
-  /** 使ったプロファイル名（例: "D-Light"） */
-  profileName?: string;
   /** 焙煎レベル（0〜1 の設定値） */
   roastingLevel?: number;
   beanId?: string;
@@ -99,7 +97,6 @@ export function getRoastLogs(): RoastLogRecord[] {
       batchId,
       roastedAt: parseRoastDate(log.header.roast_date),
       roaster: meta.roaster || roasterName(log),
-      profileName: log.header.profile_short_name,
       roastingLevel: numberOf(log.header.roasting_level),
       beanId: meta.beanId ?? undefined,
       note: meta.note || undefined,
