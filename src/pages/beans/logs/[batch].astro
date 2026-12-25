@@ -82,7 +82,6 @@ const metricRows: [string, string][] = [
 /** 焙煎機側の記録。ヘッダに無い項目は落とす */
 const recordRows = (
   [
-    ["焙煎レベル", numeric(log, "roasting_level", 2)],
     ["室温", numeric(log, "ambient_temperature", 1, "°C")],
     ["焙煎機", record.roaster],
     ["ログ番号", logNumber(record.batchId)],
