@@ -2,7 +2,11 @@ import React, { useMemo, useState, useEffect, useCallback } from "react";
 import type { Bean } from "../../../lib/microcms/beans-list";
 import { toArray, beanPath } from "../../../lib/microcms/beans-list";
 import type { FlavorColor } from "../../../lib/utils/flavor-color";
-import { beanRoasts, type BeanRoast } from "../../../lib/utils/bean-roasts";
+import {
+  beanRoasts,
+  mergeRoastNotes,
+  type BeanRoast,
+} from "../../../lib/utils/bean-roasts";
 import { flavorWordColors } from "../../../lib/utils/flavor-words";
 import {
   countryLabel,
@@ -98,27 +102,16 @@ const roastLabels = (view: BeanView) =>
   view.roasts.flatMap((r) => r.label ?? []);
 
 /** 味を焙煎度ごとに並べる。焙煎度が 1 つの豆では見出しを付けずに味だけ出す */
-function RoastFlavors({
-  roasts,
-  max,
-  className,
-}: {
-  roasts: BeanRoast[];
-  max?: number;
-  className?: string;
-}) {
-  if (roasts.length === 1)
-    return (
-      <FlavorWords notes={roasts[0].notes} max={max} className={className} />
-    );
+function RoastFlavors({ roasts }: { roasts: BeanRoast[] }) {
+  if (roasts.length === 1) return <FlavorWords notes={roasts[0].notes} />;
   return (
-    <div className={`${styles.roasts}${className ? ` ${className}` : ""}`}>
+    <div className={styles.roasts}>
       {roasts.map((roast) => (
         <div key={roast.label}>
           <span className={`${styles.label} ${styles["roast-label"]}`}>
             {roast.label}
           </span>
-          <FlavorWords notes={roast.notes} max={max} />
+          <FlavorWords notes={roast.notes} />
         </div>
       ))}
     </div>
@@ -298,8 +291,13 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
           )}
         </div>
 
-        {/* カードでは味を 3 つまで。残りは豆を開くと全部見られる */}
-        <RoastFlavors roasts={view.roasts} max={3} className={styles.flavors} />
+        {/* カードでは焙煎度をまとめて味を 3 つまで。豆によって高さが変わらない
+            ようにするため。焙煎度ごとの味は豆を開くと全部見られる */}
+        <FlavorWords
+          notes={mergeRoastNotes(view.roasts)}
+          max={3}
+          className={styles.flavors}
+        />
       </div>
     </a>
   );

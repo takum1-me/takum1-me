@@ -55,6 +55,23 @@ export function beanRoasts(bean: Bean): BeanRoast[] {
   });
 }
 
+/**
+ * すべての焙煎度の味を 1 本にまとめる。どの焙煎度の味も前のほうに出るよう、
+ * 各焙煎度の 1 語目、2 語目…の順に取り、重なる語は 1 度だけ残す。
+ */
+export function mergeRoastNotes(roasts: BeanRoast[]): FlavorColor[] {
+  const merged = new Map<string, FlavorColor>();
+  const longest = Math.max(0, ...roasts.map((r) => r.notes.length));
+  for (let i = 0; i < longest; i += 1) {
+    for (const { notes } of roasts) {
+      const note = notes[i];
+      const key = note?.label.toLowerCase();
+      if (note && key && !merged.has(key)) merged.set(key, note);
+    }
+  }
+  return [...merged.values()];
+}
+
 /** flavorNote の語 → flavorColors で指定した色 */
 function colorsByNote(bean: Bean): Map<string, string> {
   const slots = splitFlavorColors(bean.flavorColors);
