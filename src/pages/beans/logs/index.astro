@@ -52,7 +52,7 @@ for (const row of rows)
 const beanFilters = [...beanCounts.entries()]
   .map(([key, count]) => ({
     key,
-    label: key === "none" ? "紐付けなし" : (beanName.get(key) ?? key),
+    label: key === "none" ? "Unlinked" : (beanName.get(key) ?? key),
     count,
   }))
   .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "ja"));
@@ -85,7 +85,7 @@ const beanFilters = [...beanCounts.entries()]
                 data-bean="all"
                 aria-pressed="true"
               >
-                すべて
+                All
                 <span class="chip__count">{rows.length}</span>
               </button>
               {beanFilters.map((filter) => (
@@ -114,22 +114,25 @@ const beanFilters = [...beanCounts.entries()]
           <input
             type="search"
             id="log-search"
-            placeholder="豆 / 焙煎日 / 焙煎機 / ログ番号"
+            placeholder="Bean / date / roaster / log no."
             autocomplete="off"
           />
         </label>
-        <p class="grid-label count" id="log-count">{rows.length} 件</p>
+        <p class="grid-label count" id="log-count">
+          {rows.length}
+          {rows.length === 1 ? "log" : "logs"}
+        </p>
       </Cell>
 
       <Cell col="1 / 13" class="logs-cell">
         <div class="logs-head" aria-hidden="true">
-          <span class="grid-label grid-label--faint">豆</span>
-          <span class="grid-label grid-label--faint">焙煎日</span>
+          <span class="grid-label grid-label--faint">Bean</span>
+          <span class="grid-label grid-label--faint">Roasted</span>
           <span class="grid-label grid-label--faint logs__stats">
-            <span>1ハゼ</span>
-            <span>合計</span>
+            <span>1st crack</span>
+            <span>Total</span>
             <span>Dev. Time</span>
-            <span>煎り上げ</span>
+            <span>End temp</span>
           </span>
         </div>
         {
@@ -148,9 +151,7 @@ const beanFilters = [...beanCounts.entries()]
                     href={`/beans/logs/${row.batchId}`}
                   >
                     <span class="logs__main">
-                      <span class="logs__bean">
-                        {row.bean ?? "豆の紐付けなし"}
-                      </span>
+                      <span class="logs__bean">{row.bean ?? "Unlinked"}</span>
                       <span class="logs__meta">
                         {[row.roaster, logNumber(row.batchId)]
                           .filter(Boolean)
@@ -160,13 +161,13 @@ const beanFilters = [...beanCounts.entries()]
                     <span class="logs__date">{row.date}</span>
                     <span class="logs__stats">
                       <span class="stat">
-                        <span class="stat__label">1ハゼ</span>
+                        <span class="stat__label">1st crack</span>
                         <span class="stat__value">
                           {mmss(row.metrics.firstCrackSec)}
                         </span>
                       </span>
                       <span class="stat">
-                        <span class="stat__label">合計</span>
+                        <span class="stat__label">Total</span>
                         <span class="stat__value">
                           {mmss(row.metrics.totalSec)}
                         </span>
@@ -178,7 +179,7 @@ const beanFilters = [...beanCounts.entries()]
                         </span>
                       </span>
                       <span class="stat">
-                        <span class="stat__label">煎り上げ</span>
+                        <span class="stat__label">End temp</span>
                         <span class="stat__value">
                           {celsius(row.metrics.endTemp)}
                         </span>
@@ -226,7 +227,7 @@ const beanFilters = [...beanCounts.entries()]
         item.hidden = !hit;
         if (hit) shown += 1;
       }
-      if (count) count.textContent = `${shown} 件`;
+      if (count) count.textContent = `${shown} ${shown === 1 ? "log" : "logs"}`;
       if (none) none.hidden = shown > 0;
     };
 
@@ -387,7 +388,7 @@ const beanFilters = [...beanCounts.entries()]
      比べられる。列幅を中身で決めると見出しと値でずれるので、固定にする */
   .logs__stats {
     display: grid;
-    grid-template-columns: 3rem 3rem 5rem 4rem;
+    grid-template-columns: 4.5rem 3rem 5rem 4.5rem;
     gap: var(--spacing-lg);
     white-space: nowrap;
   }
