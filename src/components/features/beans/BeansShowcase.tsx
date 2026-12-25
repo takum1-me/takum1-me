@@ -145,7 +145,7 @@ function BeanModal({
   if (view.countries.length)
     specs.push({
       label: "Origin",
-      value: view.countries.map((c) => `${c.flag} ${c.label}`).join(", "),
+      value: view.countries.map((c) => c.label).join(", "),
     });
   if (view.varieties.length)
     specs.push({ label: "Variety", value: view.varieties.join(", ") });

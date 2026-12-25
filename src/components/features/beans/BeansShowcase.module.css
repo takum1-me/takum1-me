@@ -117,10 +117,6 @@
   color: var(--color-ink-faint);
 }
 
-.flag {
-  margin-right: 0.35rem;
-}
-
 .name {
   font-size: var(--text-title-m);
   font-weight: 600;
