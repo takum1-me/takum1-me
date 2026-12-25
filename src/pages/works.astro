@@ -81,7 +81,7 @@ const mapToDisplayWork = (work: MicroCMSWork): DisplayWork | null => {
 const additionalWorks: DisplayWork[] = [
   {
     title: "Kraken Watcher",
-    subtitle: "家庭の電力使用量と料金を可視化する電気ダッシュボード",
+    subtitle: "家庭の電気使用量と料金を見られるダッシュボード",
     url: "https://kraken-watcher.takum1.me/",
     type: "personal",
     genre: "programming",
@@ -105,8 +105,8 @@ const organizationWorks = displayWorks.filter(
 );
 
 const groups = [
-  { label: "Personal", title: "ひとりで作ったもの", works: personalWorks },
-  { label: "Team", title: "チームで作ったもの", works: organizationWorks },
+  { label: "Personal", title: "ひとりでつくったもの", works: personalWorks },
+  { label: "Team", title: "チームでつくったもの", works: organizationWorks },
 ].filter((group) => group.works.length > 0);
 ---
 

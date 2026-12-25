@@ -60,13 +60,13 @@ const beanFilters = [...beanCounts.entries()]
 
 <Layout
   title="焙煎ログ - Beans - takum1.me"
-  description="いろいろな焙煎機で焼いたバッチのログ一覧。"
+  description="いろいろな焙煎機で焼いたときの、温度と RoR の記録です。"
 >
   <Container size="frame">
     <PageHeader
       word="Logs"
       title="焙煎ログ"
-      lead="いろいろな焙煎機で焼いたログです。バッチごとの温度と RoR の推移を残しています。"
+      lead="いろいろな焙煎機で焼いたときの、温度と RoR の記録です。"
     >
       <p slot="aside">
         <a href="/beans">← Beans</a>
@@ -190,7 +190,9 @@ const beanFilters = [...beanCounts.entries()]
             </ul>
           )
         }
-        <p class="none" id="log-none" hidden>該当する焙煎ログがありません。</p>
+        <p class="none" id="log-none" hidden>
+          条件に合う焙煎ログがありません。
+        </p>
       </Cell>
     </Grid>
   </Container>
