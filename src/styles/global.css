@@ -90,9 +90,6 @@
   --color-accent-strong: #8b5e34;
   --color-accent-soft: rgb(183 128 81 / 10%);
 
-  /* 在庫ありなど、状態を示すためだけの色 */
-  --color-positive: #3f8a5c;
-
   /* 焙煎ログのグラフで RoR を見分けるためだけの色。温度系列は
      アクセントとニュートラルで足りるので、増やすのはこの 1 色に留める */
   --color-roast-ror: #6b8f6a;

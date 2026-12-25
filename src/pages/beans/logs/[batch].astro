@@ -69,6 +69,7 @@ const metricRows: [string, string][] = [
     ? [["カラーチェンジ", mmss(metrics.colourChangeSec)] as [string, string]]
     : []),
   ["1 ハゼ", mmss(metrics.firstCrackSec)],
+  ["Dev. Time", mmss(metrics.developmentSec)],
   ["DTR", percent(metrics.developmentPercent)],
   // 焙煎終了の時刻と同じ値なので、行はこちらに寄せる
   ["焙煎時間", mmss(metrics.totalSec)],
@@ -76,15 +77,13 @@ const metricRows: [string, string][] = [
   ["煎り上げ温度", celsius(metrics.endTemp)],
 ];
 
-const phaseRows: [string, string][] = [
-  ...(hasColourChange
-    ? ([
-        ["ドライ", mmss(metrics.dryingSec)],
-        ["メイラード", mmss(metrics.maillardSec)],
-      ] as [string, string][])
-    : []),
-  ["Dev. Time", mmss(metrics.developmentSec)],
-];
+// 発達時間は Log 側に出すので、ここは 1 ハゼまでの内訳だけ
+const phaseRows: [string, string][] = hasColourChange
+  ? [
+      ["ドライ", mmss(metrics.dryingSec)],
+      ["メイラード", mmss(metrics.maillardSec)],
+    ]
+  : [];
 
 /** 焙煎機側の記録。ヘッダに無い項目は落とす */
 const recordRows = (
@@ -95,6 +94,14 @@ const recordRows = (
     ["ログ番号", logNumber(record.batchId)],
   ] as [string, string | undefined][]
 ).filter((row): row is [string, string] => Boolean(row[1]));
+
+/** 中身のある欄だけを 12 カラムに等分して並べる */
+const sections = [
+  { title: "Log", rows: metricRows },
+  { title: "Phase", rows: phaseRows },
+  { title: "Record", rows: recordRows },
+].filter((section) => section.rows.length > 0);
+const sectionSpan = 12 / sections.length;
 
 function numeric(
   source: KlogLog,
@@ -108,7 +115,8 @@ function numeric(
   return Number.isNaN(n) ? undefined : `${n.toFixed(digits)}${unit}`;
 }
 
-const lead = [
+const description = [
+  bean?.name,
   roastedAt,
   record.roaster,
   `1ハゼ ${mmss(metrics.firstCrackSec)}`,
@@ -116,7 +124,6 @@ const lead = [
 ]
   .filter(Boolean)
   .join(" / ");
-const description = [bean?.name, lead].filter(Boolean).join(" / ");
 ---
 
 <Layout
@@ -125,14 +132,14 @@ const description = [bean?.name, lead].filter(Boolean).join(" / ");
   og={{ type: "article", title: pageTitle }}
 >
   <Container size="frame">
-    <PageHeader title={heading} lead={lead}>
+    <PageHeader title={heading} lead={roastedAt}>
       <p slot="aside">
         <a href="/beans/logs">← Roast logs</a>
         {
           bean && (
             <>
               <br />
-              <a href={`/beans/${bean.id}`}>{bean.name} の豆ページ</a>
+              <a href={`/beans/${bean.id}`}>豆のページ</a>
             </>
           )
         }
@@ -150,27 +157,22 @@ const description = [bean?.name, lead].filter(Boolean).join(" / ");
       }
 
       <Cell col="1 / 13" as="figure" class="chart">
-        <div class="grid-tag">
-          <h2 class="grid-heading">Curve</h2>
-          <span class="grid-label grid-label--faint">{roastedOn}</span>
-        </div>
+        <h2 class="grid-heading">Curve</h2>
         <Fragment set:html={chart} />
         <figcaption>
-          左軸が温度、右軸が RoR（℃/min）。投入直後の RoR
-          は枠外まで跳ねるので、焙煎中が読める範囲に軸を合わせています。
+          左軸は ℃、右軸は ℃/min。投入直後の RoR は枠外です。
         </figcaption>
       </Cell>
 
       {
-        [
-          ["Log", metricRows],
-          ["Phase", phaseRows],
-          ["Record", recordRows],
-        ].map(([title, rows], i) => (
-          <Cell col={`${1 + i * 4} / ${5 + i * 4}`} as="section">
-            <h2 class="grid-heading">{title as string}</h2>
+        sections.map(({ title, rows }, i) => (
+          <Cell
+            col={`${1 + i * sectionSpan} / ${1 + (i + 1) * sectionSpan}`}
+            as="section"
+          >
+            <h2 class="grid-heading">{title}</h2>
             <dl class="rows">
-              {(rows as [string, string][]).map(([label, value]) => (
+              {rows.map(([label, value]) => (
                 <div class="row">
                   <dt>{label}</dt>
                   <dd>{value}</dd>
