@@ -18,11 +18,13 @@ export interface Props {
   /** マスいっぱいに組む英単語（"Works" など）。無いときは title を見出しにする */
   word?: string;
   lead?: string;
+  /** 見出しのすぐ下に添える日付など。右のマスを使うほどではない短い情報 */
+  meta?: string;
   /** 見出しのマスを詰める（現場で 1 画面に収めたいページ向け） */
   compact?: boolean;
 }
 
-const { title, word, lead, compact = false } = Astro.props;
+const { title, word, lead, meta, compact = false } = Astro.props;
 // 下に伸びる字（g / j / p / q / y）があるときだけ、字面を罫線に寄せずに余白を残す
 const hasDescender = word ? /[gjpqy]/.test(word) : false;
 const hasAside = Astro.slots.has("aside");
@@ -32,7 +34,7 @@ const hasSide = Boolean(lead) || hasAside;
 <Grid as="header" class="page-header">
   <Cell
     col={hasSide ? "1 / 9" : "1 / 13"}
-    row={hasAside ? "span 2" : "auto"}
+    row={lead && hasAside ? "span 2" : "auto"}
     fit={Boolean(word)}
     class:list={["page-header__main", { "is-compact": compact }]}
   >
@@ -52,6 +54,7 @@ const hasSide = Boolean(lead) || hasAside;
         <h1 class="grid-title-l">{title}</h1>
       )
     }
+    {meta && <p class="page-header__meta">{meta}</p>}
   </Cell>
 
   {
@@ -92,6 +95,12 @@ const hasSide = Boolean(lead) || hasAside;
   .page-header__word.has-descender {
     margin-bottom: 0;
     padding-bottom: 0.2em;
+  }
+
+  .page-header__meta {
+    margin-top: var(--spacing-sm);
+    color: var(--color-ink-muted);
+    font-size: var(--text-lead);
   }
 
   .page-header__aside {
