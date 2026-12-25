@@ -10,7 +10,7 @@ import {
   genreLabel,
   varietyLabel,
 } from "../../../data/bean-meta";
-import { mmss, percent } from "../../../lib/utils/klog";
+import { logNumber, mmss } from "../../../lib/utils/klog";
 import type { BeanRoastLogLink } from "../../../lib/roast-logs";
 import styles from "./BeansShowcase.module.css";
 
@@ -68,9 +68,8 @@ function FlavorWords({
   );
 }
 
-/** 在庫の表示。緑のベタにはせず、文字の色で示す */
-const stockLabel = (available: boolean) =>
-  available ? "在庫あり" : "在庫切れ";
+/** 在庫の表示。焼いた豆はふつう在庫があるので、切れているときだけ出す */
+const SOLD_OUT = "在庫切れ";
 
 /** カード表示に必要な派生データをまとめた型 */
 interface BeanView {
@@ -232,13 +231,15 @@ function BeanModal({
                       className={styles["log-link"]}
                       href={`/beans/logs/${log.batchId}`}
                     >
-                      <span className={styles["log-id"]}>{log.batchId}</span>
-                      <span className={styles["log-meta"]}>
+                      <span className={styles["log-date"]}>
                         {formatLogDate(log.roastedAt)}
-                        {" · 1ハゼ "}
+                      </span>
+                      <span className={styles["log-meta"]}>
+                        {"1ハゼ "}
                         {mmss(log.firstCrackSec)}
-                        {" · Dev "}
-                        {percent(log.developmentPercent)}
+                        {" · Dev. Time "}
+                        {mmss(log.developmentSec)}
+                        {` · ${logNumber(log.batchId)}`}
                       </span>
                     </a>
                   </li>
@@ -247,13 +248,12 @@ function BeanModal({
             </section>
           )}
 
-          <div
-            className={styles["modal-foot"]}
-            data-available={bean.isAvailable}
-          >
-            <span className={styles["status-dot"]} />
-            {stockLabel(bean.isAvailable)}
-          </div>
+          {!bean.isAvailable && (
+            <div className={styles["modal-foot"]}>
+              <span className={styles["status-dot"]} />
+              {SOLD_OUT}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -282,12 +282,9 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
       onClick={onClick}
     >
       <div className={styles.body}>
-        <span
-          className={`${styles.status} ${styles.label}`}
-          data-available={bean.isAvailable}
-        >
-          {stockLabel(bean.isAvailable)}
-        </span>
+        {!bean.isAvailable && (
+          <span className={`${styles.status} ${styles.label}`}>{SOLD_OUT}</span>
+        )}
 
         <div className={styles.heading}>
           {view.countries.length > 0 && (
@@ -382,27 +379,30 @@ export default function BeansShowcase({
 
   return (
     <div className={styles.wrapper}>
-      <div className={`${styles.cell} ${styles.filters}`}>
-        <h2 className="grid-heading">Filter</h2>
-        <div className={styles["filter-buttons"]}>
-          <button
-            className="box-button"
-            aria-pressed={filter === "all"}
-            onClick={() => setFilter("all")}
-            type="button"
-          >
-            すべて ({views.length})
-          </button>
-          <button
-            className="box-button"
-            aria-pressed={filter === "available"}
-            onClick={() => setFilter("available")}
-            type="button"
-          >
-            在庫あり ({availableCount})
-          </button>
+      {/* 全部在庫ありの間は絞り込んでも変わらないので出さない */}
+      {availableCount < views.length && (
+        <div className={`${styles.cell} ${styles.filters}`}>
+          <h2 className="grid-heading">Filter</h2>
+          <div className={styles["filter-buttons"]}>
+            <button
+              className="box-button"
+              aria-pressed={filter === "all"}
+              onClick={() => setFilter("all")}
+              type="button"
+            >
+              すべて ({views.length})
+            </button>
+            <button
+              className="box-button"
+              aria-pressed={filter === "available"}
+              onClick={() => setFilter("available")}
+              type="button"
+            >
+              在庫あり ({availableCount})
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {filtered.length === 0 ? (
         <p className={`${styles.cell} ${styles.empty}`}>

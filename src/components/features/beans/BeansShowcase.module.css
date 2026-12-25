@@ -1,6 +1,6 @@
 /* 焙煎豆リスト（A-1 グリッド）。
    PageHeader のグリッドの直下に続く 12 カラムの罫線グリッドとして組む。
-   client:only の島に包まれるので、Grid.astro の「重ねたら上辺を消す」が
+   React の島に包まれるので、Grid.astro の「重ねたら上辺を消す」が
    効かない。上辺の罫線はここで外しておく。 */
 
 .wrapper {
@@ -77,21 +77,21 @@
   padding: var(--spacing-cell);
 }
 
-/* 在庫は札やベタにせず、文字の色だけで示す（在庫ありは緑） */
+/* 在庫切れの豆にだけ出す。札やベタにはせず、文字だけで示す */
 .status {
   padding-right: var(--spacing-xl);
   color: var(--color-ink-faint);
-}
-
-.status[data-available="true"] {
-  color: var(--color-positive);
 }
 
 .heading {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
-  margin-top: var(--spacing-md);
+}
+
+/* 右上の矢印の札と重ならないように空ける */
+.country {
+  padding-right: var(--spacing-xl);
 }
 
 .country,
@@ -275,7 +275,7 @@
   color: var(--color-accent-strong);
 }
 
-.log-id {
+.log-date {
   font-size: var(--text-lead);
 }
 
@@ -291,10 +291,6 @@
   padding: var(--spacing-md) var(--spacing-cell);
   color: var(--color-ink-muted);
   font-size: var(--text-small);
-}
-
-.modal-foot[data-available="true"] {
-  color: var(--color-positive);
 }
 
 .status-dot {

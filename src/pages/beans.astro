@@ -24,6 +24,6 @@ const roastLogs = getRoastLogLinksByBean();
       </p>
     </PageHeader>
 
-    <BeansShowcase beans={sorted} roastLogs={roastLogs} client:only="react" />
+    <BeansShowcase beans={sorted} roastLogs={roastLogs} client:load />
   </Container>
 </Layout>

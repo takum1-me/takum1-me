@@ -6,7 +6,13 @@ import Grid from "../../../components/shared/grid/Grid.astro";
 import Cell from "../../../components/shared/grid/Cell.astro";
 import { getRoastLogs } from "../../../lib/roast-logs";
 import { buildRoastChartSvg } from "../../../lib/utils/roast-chart";
-import { mmss, percent, celsius, type KlogLog } from "../../../lib/utils/klog";
+import {
+  mmss,
+  percent,
+  celsius,
+  logNumber,
+  type KlogLog,
+} from "../../../lib/utils/klog";
 import { getAllBeans, type Bean } from "../../../lib/microcms/beans-list";
 import type { RoastLogRecord } from "../../../lib/roast-logs";
 
@@ -27,10 +33,6 @@ export async function getStaticPaths() {
 const { record, bean } = Astro.props as { record: RoastLogRecord; bean?: Bean };
 const { log, metrics } = record;
 
-const chart = buildRoastChartSvg(log, {
-  label: `${record.batchId} の焙煎グラフ`,
-});
-
 const roastedAt = record.roastedAt
   ? new Date(record.roastedAt).toLocaleString("ja-JP", {
       year: "numeric",
@@ -42,6 +44,23 @@ const roastedAt = record.roastedAt
     })
   : undefined;
 
+const roastedOn = record.roastedAt
+  ? new Date(record.roastedAt).toLocaleDateString("ja-JP", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "Asia/Tokyo",
+    })
+  : undefined;
+
+// 見出しは豆の名前。ログ番号は管理用なので、Record の 1 行として添える
+const heading = bean?.name ?? "焙煎ログ";
+const pageTitle = `${[heading, roastedOn].filter(Boolean).join(" / ")} - 焙煎ログ - takum1.me`;
+
+const chart = buildRoastChartSvg(log, {
+  label: `${[heading, roastedOn].filter(Boolean).join(" ")} の焙煎グラフ`,
+});
+
 // カラーチェンジを記録していないログでは、関係する行ごと出さない
 const hasColourChange = metrics.colourChangeSec !== undefined;
 
@@ -50,6 +69,7 @@ const metricRows: [string, string][] = [
     ? [["カラーチェンジ", mmss(metrics.colourChangeSec)] as [string, string]]
     : []),
   ["1 ハゼ", mmss(metrics.firstCrackSec)],
+  ["Dev. Time", mmss(metrics.developmentSec)],
   ["DTR", percent(metrics.developmentPercent)],
   // 焙煎終了の時刻と同じ値なので、行はこちらに寄せる
   ["焙煎時間", mmss(metrics.totalSec)],
@@ -57,15 +77,13 @@ const metricRows: [string, string][] = [
   ["煎り上げ温度", celsius(metrics.endTemp)],
 ];
 
-const phaseRows: [string, string][] = [
-  ...(hasColourChange
-    ? ([
-        ["ドライ", mmss(metrics.dryingSec)],
-        ["メイラード", mmss(metrics.maillardSec)],
-      ] as [string, string][])
-    : []),
-  ["デベロップメント", mmss(metrics.developmentSec)],
-];
+// 発達時間は Log 側に出すので、ここは 1 ハゼまでの内訳だけ
+const phaseRows: [string, string][] = hasColourChange
+  ? [
+      ["ドライ", mmss(metrics.dryingSec)],
+      ["メイラード", mmss(metrics.maillardSec)],
+    ]
+  : [];
 
 /** 焙煎機側の記録。ヘッダに無い項目は落とす */
 const recordRows = (
@@ -73,8 +91,17 @@ const recordRows = (
     ["焙煎レベル", numeric(log, "roasting_level", 2)],
     ["室温", numeric(log, "ambient_temperature", 1, "°C")],
     ["焙煎機", record.roaster],
+    ["ログ番号", logNumber(record.batchId)],
   ] as [string, string | undefined][]
 ).filter((row): row is [string, string] => Boolean(row[1]));
+
+/** 中身のある欄だけを 12 カラムに等分して並べる */
+const sections = [
+  { title: "Log", rows: metricRows },
+  { title: "Phase", rows: phaseRows },
+  { title: "Record", rows: recordRows },
+].filter((section) => section.rows.length > 0);
+const sectionSpan = 12 / sections.length;
 
 function numeric(
   source: KlogLog,
@@ -93,26 +120,26 @@ const description = [
   roastedAt,
   record.roaster,
   `1ハゼ ${mmss(metrics.firstCrackSec)}`,
-  `Dev ${percent(metrics.developmentPercent)}`,
+  `Dev. Time ${mmss(metrics.developmentSec)}`,
 ]
   .filter(Boolean)
   .join(" / ");
 ---
 
 <Layout
-  title={`${record.batchId} - 焙煎ログ - takum1.me`}
+  title={pageTitle}
   description={description}
-  og={{ type: "article", title: `${record.batchId} - 焙煎ログ - takum1.me` }}
+  og={{ type: "article", title: pageTitle }}
 >
   <Container size="frame">
-    <PageHeader title={record.batchId} lead={description}>
+    <PageHeader title={heading} lead={roastedAt}>
       <p slot="aside">
         <a href="/beans/logs">← Roast logs</a>
         {
           bean && (
             <>
               <br />
-              <a href={`/beans/${bean.id}`}>{bean.name} の豆ページ</a>
+              <a href={`/beans/${bean.id}`}>豆のページ</a>
             </>
           )
         }
@@ -130,27 +157,22 @@ const description = [
       }
 
       <Cell col="1 / 13" as="figure" class="chart">
-        <div class="grid-tag">
-          <h2 class="grid-heading">Curve</h2>
-          <span class="grid-label grid-label--faint">{record.batchId}</span>
-        </div>
+        <h2 class="grid-heading">Curve</h2>
         <Fragment set:html={chart} />
         <figcaption>
-          左軸が温度、右軸が RoR（℃/min）。投入直後の RoR
-          は枠外まで跳ねるので、焙煎中が読める範囲に軸を合わせています。
+          左軸は ℃、右軸は ℃/min。投入直後の RoR は枠外です。
         </figcaption>
       </Cell>
 
       {
-        [
-          ["Log", metricRows],
-          ["Phase", phaseRows],
-          ["Record", recordRows],
-        ].map(([title, rows], i) => (
-          <Cell col={`${1 + i * 4} / ${5 + i * 4}`} as="section">
-            <h2 class="grid-heading">{title as string}</h2>
+        sections.map(({ title, rows }, i) => (
+          <Cell
+            col={`${1 + i * sectionSpan} / ${1 + (i + 1) * sectionSpan}`}
+            as="section"
+          >
+            <h2 class="grid-heading">{title}</h2>
             <dl class="rows">
-              {(rows as [string, string][]).map(([label, value]) => (
+              {rows.map(([label, value]) => (
                 <div class="row">
                   <dt>{label}</dt>
                   <dd>{value}</dd>

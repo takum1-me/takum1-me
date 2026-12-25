@@ -3,6 +3,7 @@ import {
   parseKlog,
   computeMetrics,
   deriveBatchId,
+  logNumber,
   parseRoastDate,
   roasterName,
   stripMachineSerial,
@@ -595,14 +596,6 @@ export default function RoastLogUploader({
       </section>
     </div>
   );
-}
-
-/**
- * バッチ ID から焙煎機の頭文字とログ番号だけを取り出す（"K0049-20260729" → "K0049"）。
- * 次に何番を上げるかはこの番号で見るので、一覧ではここを主役にする。
- */
-function logNumber(batchId: string): string {
-  return batchId.split("-")[0] ?? batchId;
 }
 
 /** 選んだ豆の名前。未選択なら分かるように書く */

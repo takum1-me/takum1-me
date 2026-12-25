@@ -136,7 +136,7 @@ export interface BeanRoastLogLink {
   roastedAt?: string;
   firstCrackSec?: number;
   totalSec?: number;
-  developmentPercent?: number;
+  developmentSec?: number;
 }
 
 /**
@@ -152,7 +152,7 @@ export function getRoastLogLinksByBean(): Record<string, BeanRoastLogLink[]> {
       roastedAt: record.roastedAt,
       firstCrackSec: record.metrics.firstCrackSec,
       totalSec: record.metrics.totalSec,
-      developmentPercent: record.metrics.developmentPercent,
+      developmentSec: record.metrics.developmentSec,
     });
   }
   return map;
