@@ -376,9 +376,7 @@ export default function CuppingTimer() {
 
   return (
     <div className={styles.timer}>
-      <section
-        className={`${styles.elapsed} ${running ? styles["elapsed--running"] : ""}`}
-      >
+      <section className={styles.elapsed}>
         <p className={styles.elapsed__label}>注いでからの経過</p>
         <p className={styles.elapsed__time}>
           <span className={styles.elapsed__clock}>{elapsedTime.clock}</span>
@@ -420,7 +418,8 @@ export default function CuppingTimer() {
                     {done ? "+" : ""}
                     {time.clock}
                   </span>
-                  <span className={styles.mark__cs}>.{time.cs}</span>
+                  {/* 過ぎたあとは + が付いて幅が足りないので、秒までにする */}
+                  {!done && <span className={styles.mark__cs}>.{time.cs}</span>}
                 </p>
               )}
 
