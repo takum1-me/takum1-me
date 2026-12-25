@@ -256,7 +256,7 @@ function legendMarks(hasTarget: boolean): string {
     ["line--temp", "豆温度"],
     ["line--mean", "平均温度"],
     ...(hasTarget ? ([["line--target", "目標"]] as [string, string][]) : []),
-    ["line--ror", "RoR（右軸）"],
+    ["line--ror", "RoR ℃/min"],
   ];
   const y = PAD.top + PLOT_H + LEGEND_BASELINE;
   let x = PAD.left;
