@@ -5,7 +5,7 @@ import PageHeader from "../../../components/shared/page/PageHeader.astro";
 import Grid from "../../../components/shared/grid/Grid.astro";
 import Cell from "../../../components/shared/grid/Cell.astro";
 import { getRoastLogs } from "../../../lib/roast-logs";
-import { mmss, celsius } from "../../../lib/utils/klog";
+import { mmss, celsius, logNumber } from "../../../lib/utils/klog";
 import { getAllBeans } from "../../../lib/microcms/beans-list";
 
 /**
@@ -149,7 +149,7 @@ const beanFilters = [...beanCounts.entries()]
                         {row.bean ?? "豆の紐付けなし"}
                       </span>
                       <span class="logs__meta">
-                        {[row.roaster, row.profileName, row.batchId]
+                        {[row.roaster, row.profileName, logNumber(row.batchId)]
                           .filter(Boolean)
                           .join(" · ")}
                       </span>

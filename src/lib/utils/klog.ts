@@ -316,6 +316,15 @@ export function deriveBatchId(log: KlogLog): string | undefined {
 }
 
 /**
+ * 画面に出すログ番号（"L0052-20261221" → "L0052"）。
+ * 焙煎日は隣に出しているので、番号には重ねない。URL とファイル名は、番号が
+ * 振り直されても重ならないように、日付つきのバッチ ID のままにする。
+ */
+export function logNumber(batchId: string): string {
+  return batchId.split("-")[0] ?? batchId;
+}
+
+/**
  * ヘッダの `model` からメーカー名だけを残す。
  *
  * 実機のログには `model:<機種>/<地域>/<製造番号>` のように個体を特定できる
