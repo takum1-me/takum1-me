@@ -42,6 +42,9 @@
   flex-direction: column;
   gap: var(--spacing-md);
   padding: var(--spacing-cell);
+  transition:
+    background-color var(--transition),
+    color var(--transition);
 }
 
 .elapsed__time {
@@ -59,6 +62,17 @@
 .elapsed__cs {
   color: var(--color-ink-faint);
   font-size: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+/* 両方の区切りを過ぎたら、ベタを下の 2 マスからこちらへ移す */
+.timer > .elapsed--done {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.elapsed--done .elapsed__label,
+.elapsed--done .elapsed__cs {
+  color: var(--color-on-accent);
 }
 
 /* ---- ブレイク / 飲み始め ---- */
@@ -85,7 +99,7 @@
     color var(--transition);
 }
 
-/* 区切りを過ぎたマスは銅色のベタにする */
+/* 区切りを過ぎたマスはベタにする（ライトは銅色、ダークは白） */
 .mark--done {
   background: var(--color-accent);
 }
