@@ -1,7 +1,7 @@
 ---
 /**
  * トップページ（A-1 グリッド）。
- * 名前、焙煎中の豆、自己紹介、書いたものだけを 1 画面に収める。
+ * 名前、直前に焼いた豆、自己紹介、書いたものだけを 1 画面に収める。
  * 写真・曲・つくったものは載せない（2026-12-25）。
  */
 import Layout from "../layouts/Layout.astro";
@@ -18,6 +18,7 @@ import {
 } from "../lib/microcms/beans-list";
 import { fetchNoteRSS, type NoteArticle } from "../lib/note-rss";
 import { processLabel } from "../data/bean-meta";
+import { getRoastLogs } from "../lib/roast-logs";
 import { beanRoasts } from "../lib/utils/bean-roasts";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
@@ -38,8 +39,18 @@ const [beans, articles] = await Promise.all([
   safely<NoteArticle[]>(() => fetchNoteRSS(), []),
 ]);
 
-// 焙煎中の豆: 焙煎できる豆を優先した並びの先頭
-const roasting = sortBeansForDisplay(beans)[0];
+// 直前に焼いた豆: 焙煎ログの新しい順に、いま出せる豆を探す。
+// ログから決まらないときは、一覧の並びの先頭にする
+const availableBeans = new Map(
+  beans.filter((bean) => bean.isAvailable).map((bean) => [bean.id, bean]),
+);
+const latestRoast = getRoastLogs().find(
+  (log) => log.beanId && availableBeans.has(log.beanId),
+);
+const roasting =
+  availableBeans.get(latestRoast?.beanId ?? "") ??
+  sortBeansForDisplay(beans)[0];
+const roastedOn = formatDotDate(latestRoast?.roastedAt);
 const roastingRoasts = roasting ? beanRoasts(roasting) : [];
 // トップは 1 マスなので、味はいちばん浅い焙煎度のものだけ出す
 const roastingNotes = roastingRoasts[0]?.notes ?? [];
@@ -68,11 +79,34 @@ const latestArticles = articles.slice(0, 4);
         <h1 class="grid-giant top-name__word">takum1</h1>
       </Cell>
 
-      <!-- 焙煎中の豆 -->
+      <!-- 豆。スマホでは Beans の見出しの下に、直前に焼いた豆が続く -->
+      <Cell
+        col="9 / 13"
+        row={roasting ? "3 / 4" : "1 / 4"}
+        href="/beans"
+        class="top-cta"
+      >
+        <span class="grid-title-l top-cta__word">Beans</span>
+        <span class="grid-label top-cta__all"
+          ><span class="text-link">All</span></span
+        >
+      </Cell>
+
       {
         roasting && (
-          <Cell col="9 / 13" row="1 / 3" spread href={beanPath(roasting)}>
+          <Cell
+            col="9 / 13"
+            row="1 / 3"
+            spread
+            href={beanPath(roasting)}
+            class="top-roast"
+          >
             <div>
+              {roastedOn && (
+                <p class="grid-number top-roast__date">
+                  Latest roast {roastedOn}
+                </p>
+              )}
               <p class="grid-title-l">{roasting.name}</p>
               {roastingMeta && <p class="top-roast__meta">{roastingMeta}</p>}
             </div>
@@ -80,15 +114,6 @@ const latestArticles = articles.slice(0, 4);
           </Cell>
         )
       }
-
-      <Cell
-        col="9 / 13"
-        row={roasting ? "3 / 4" : "1 / 4"}
-        href="/beans"
-        class="top-cta"
-      >
-        <span class="grid-title-l">Beans</span>
-      </Cell>
 
       <!-- 書いたもの -->
       <Cell col="1 / 9" row="2 / 4">
@@ -144,7 +169,7 @@ const latestArticles = articles.slice(0, 4);
     margin-bottom: -0.02em;
   }
 
-  /* --- 焙煎中の豆 ------------------------------------------------------- */
+  /* --- 直前に焼いた豆 ------------------------------------------------------- */
 
   /* 精製・焙煎度は豆の名前の 3 行目として、半分強の大きさ・薄い墨で続ける */
   .top-roast__meta {
@@ -160,6 +185,12 @@ const latestArticles = articles.slice(0, 4);
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+
+  /* PC では豆が Beans のすぐ上にあるので、見出しの行と日付はスマホだけに出す */
+  .top-roast__date,
+  .top-cta__all {
+    display: none;
   }
 
   /* --- 書いたもの ------------------------------------------------------- */
@@ -211,6 +242,42 @@ const latestArticles = articles.slice(0, 4);
     .top-name__word {
       margin-top: var(--spacing-xl);
       font-size: var(--text-giant);
+    }
+
+    /* 豆は Writing と同じ形（見出し + All、罫線、中身）で 1 つにまとめる。
+       見出しと豆のマスのあいだの罫線は消し、見出しの下線だけを残す */
+    .top-cta {
+      padding-bottom: 0;
+      align-items: stretch;
+    }
+
+    .top-cta::after {
+      content: none;
+    }
+
+    .top-cta__word {
+      flex: 1;
+      font-size: var(--text-heading);
+      line-height: var(--text-heading--line-height);
+      letter-spacing: var(--text-heading--letter-spacing);
+    }
+
+    .top-cta__word,
+    .top-cta__all {
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .top-roast {
+      margin-top: -1px;
+      padding-top: 0.625rem;
+    }
+
+    .top-roast__date {
+      display: block;
+      margin-bottom: var(--spacing-xs);
     }
 
     .top-post {
