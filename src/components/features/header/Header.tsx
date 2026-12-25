@@ -41,7 +41,7 @@ function ThemeToggle() {
   return (
     <button
       type="button"
-      className="site-header__theme"
+      className="site-header__icon"
       onClick={toggle}
       aria-label={isDark ? "ライトモードにする" : "ダークモードにする"}
       title={isDark ? "ライトモードにする" : "ダークモードにする"}
@@ -136,6 +136,29 @@ export default function Header({
         {renderLinks("site-header__nav")}
 
         <div className="site-header__actions">
+          <a
+            className="site-header__icon"
+            href="/cupping"
+            aria-label="カッピングタイマー"
+            title="カッピングタイマー"
+            aria-current={isCurrent("/cupping") ? "page" : undefined}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3.5 2" />
+            </svg>
+          </a>
+
           <ThemeToggle />
 
           <button

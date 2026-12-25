@@ -52,9 +52,9 @@
   display: flex;
 }
 
-/* --- 配色の切り替え ---------------------------------------------------- */
+/* --- アイコンのボタン（カッピングタイマー、配色の切り替え）-------------- */
 
-.site-header__theme {
+.site-header__icon {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +68,7 @@
   transition: background-color var(--transition);
 }
 
-.site-header__theme:hover {
+.site-header__icon:hover {
   background: var(--color-bg-subtle);
 }
 
@@ -197,6 +197,10 @@ body.has-menu-open {
     display: none;
   }
 
+  .site-header__icon {
+    width: 3.25rem;
+  }
+
   .site-header__toggle {
     display: flex;
   }
@@ -205,5 +209,12 @@ body.has-menu-open {
 @media (width > 48rem) {
   .site-header__drawer {
     display: none;
+  }
+}
+
+/* いちばん狭い画面でメニューボタンがはみ出さないようにする */
+@media (width <= 22rem) {
+  .site-header__icon {
+    width: 2.5rem;
   }
 }
