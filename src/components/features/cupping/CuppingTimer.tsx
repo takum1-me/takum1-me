@@ -366,6 +366,8 @@ export default function CuppingTimer() {
 
   const elapsedTime = splitClock(elapsed);
   const isPristine = !running && elapsed === 0;
+  // 両方の区切りを過ぎたら配色を入れ替え、経過のほうを目立たせる
+  const allDone = marks.every((mark) => elapsed >= mark.targetMs);
 
   let status = "数字を押すと時間を変えられます。";
   if (running) {
@@ -376,7 +378,9 @@ export default function CuppingTimer() {
 
   return (
     <div className={styles.timer}>
-      <section className={styles.elapsed}>
+      <section
+        className={`${styles.elapsed} ${allDone ? styles["elapsed--done"] : ""}`}
+      >
         <p className={styles.elapsed__label}>注いでからの経過</p>
         <p className={styles.elapsed__time}>
           <span className={styles.elapsed__clock}>{elapsedTime.clock}</span>
@@ -395,7 +399,7 @@ export default function CuppingTimer() {
           return (
             <article
               key={mark.key}
-              className={`${styles.mark} ${done ? styles["mark--done"] : ""}`}
+              className={`${styles.mark} ${done && !allDone ? styles["mark--done"] : ""}`}
             >
               <div className={styles.mark__head}>
                 <span className={styles.mark__label}>{mark.label}</span>
