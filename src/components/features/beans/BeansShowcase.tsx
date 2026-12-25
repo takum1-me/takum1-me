@@ -232,13 +232,15 @@ function BeanModal({
                       className={styles["log-link"]}
                       href={`/beans/logs/${log.batchId}`}
                     >
-                      <span className={styles["log-id"]}>{log.batchId}</span>
-                      <span className={styles["log-meta"]}>
+                      <span className={styles["log-date"]}>
                         {formatLogDate(log.roastedAt)}
-                        {" · 1ハゼ "}
+                      </span>
+                      <span className={styles["log-meta"]}>
+                        {"1ハゼ "}
                         {mmss(log.firstCrackSec)}
                         {" · Dev "}
                         {percent(log.developmentPercent)}
+                        {` · ${log.batchId}`}
                       </span>
                     </a>
                   </li>

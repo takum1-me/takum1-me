@@ -27,10 +27,6 @@ export async function getStaticPaths() {
 const { record, bean } = Astro.props as { record: RoastLogRecord; bean?: Bean };
 const { log, metrics } = record;
 
-const chart = buildRoastChartSvg(log, {
-  label: `${record.batchId} の焙煎グラフ`,
-});
-
 const roastedAt = record.roastedAt
   ? new Date(record.roastedAt).toLocaleString("ja-JP", {
       year: "numeric",
@@ -41,6 +37,23 @@ const roastedAt = record.roastedAt
       timeZone: "Asia/Tokyo",
     })
   : undefined;
+
+const roastedOn = record.roastedAt
+  ? new Date(record.roastedAt).toLocaleDateString("ja-JP", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "Asia/Tokyo",
+    })
+  : undefined;
+
+// 見出しは豆の名前。ログ番号は管理用なので、Record の 1 行として添える
+const heading = bean?.name ?? "焙煎ログ";
+const pageTitle = `${[heading, roastedOn].filter(Boolean).join(" / ")} - 焙煎ログ - takum1.me`;
+
+const chart = buildRoastChartSvg(log, {
+  label: `${[heading, roastedOn].filter(Boolean).join(" ")} の焙煎グラフ`,
+});
 
 // カラーチェンジを記録していないログでは、関係する行ごと出さない
 const hasColourChange = metrics.colourChangeSec !== undefined;
@@ -73,6 +86,7 @@ const recordRows = (
     ["焙煎レベル", numeric(log, "roasting_level", 2)],
     ["室温", numeric(log, "ambient_temperature", 1, "°C")],
     ["焙煎機", record.roaster],
+    ["ログ番号", record.batchId],
   ] as [string, string | undefined][]
 ).filter((row): row is [string, string] => Boolean(row[1]));
 
@@ -88,8 +102,7 @@ function numeric(
   return Number.isNaN(n) ? undefined : `${n.toFixed(digits)}${unit}`;
 }
 
-const description = [
-  bean?.name,
+const lead = [
   roastedAt,
   record.roaster,
   `1ハゼ ${mmss(metrics.firstCrackSec)}`,
@@ -97,15 +110,16 @@ const description = [
 ]
   .filter(Boolean)
   .join(" / ");
+const description = [bean?.name, lead].filter(Boolean).join(" / ");
 ---
 
 <Layout
-  title={`${record.batchId} - 焙煎ログ - takum1.me`}
+  title={pageTitle}
   description={description}
-  og={{ type: "article", title: `${record.batchId} - 焙煎ログ - takum1.me` }}
+  og={{ type: "article", title: pageTitle }}
 >
   <Container size="frame">
-    <PageHeader title={record.batchId} lead={description}>
+    <PageHeader title={heading} lead={lead}>
       <p slot="aside">
         <a href="/beans/logs">← Roast logs</a>
         {
@@ -132,7 +146,7 @@ const description = [
       <Cell col="1 / 13" as="figure" class="chart">
         <div class="grid-tag">
           <h2 class="grid-heading">Curve</h2>
-          <span class="grid-label grid-label--faint">{record.batchId}</span>
+          <span class="grid-label grid-label--faint">{roastedOn}</span>
         </div>
         <Fragment set:html={chart} />
         <figcaption>

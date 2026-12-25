@@ -9,7 +9,8 @@ import { mmss, percent, celsius } from "../../../lib/utils/klog";
 import { getAllBeans } from "../../../lib/microcms/beans-list";
 
 /**
- * 焙煎ログの一覧。バッチ ID・豆名・焙煎機・プロファイル・日付で絞り込める。
+ * 焙煎ログの一覧。豆名と焙煎日を主役にし、手元の豆と照らし合わせられるようにする。
+ * ログ番号はこちら側の管理用なので、焙煎機などと同じ大きさで添えるだけにする。
  * 検索は静的 HTML に対する行フィルタなので、JS が無くても全件は読める。
  */
 const logs = getRoastLogs();
@@ -19,12 +20,10 @@ const beanName = new Map(beans.map((b) => [b.id, b.name]));
 const rows = logs.map((log) => {
   const bean = log.beanId ? beanName.get(log.beanId) : undefined;
   const date = log.roastedAt
-    ? new Date(log.roastedAt).toLocaleString("ja-JP", {
+    ? new Date(log.roastedAt).toLocaleDateString("ja-JP", {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
         timeZone: "Asia/Tokyo",
       })
     : "—";
@@ -70,8 +69,6 @@ const beanFilters = [...beanCounts.entries()]
       lead="いろいろな焙煎機で焼いたログです。バッチごとの温度と RoR の推移を残しています。"
     >
       <p slot="aside">
-        ID は「焙煎機の頭文字とログ番号-焙煎日」です。K は Kaffelogic、L は
-        Nucleus LINK。<br />
         <a href="/beans">← Beans</a>
       </p>
     </PageHeader>
@@ -117,7 +114,7 @@ const beanFilters = [...beanCounts.entries()]
           <input
             type="search"
             id="log-search"
-            placeholder="バッチ ID / 豆 / 焙煎機 / プロファイル / 日付"
+            placeholder="豆 / 焙煎日 / 焙煎機 / ログ番号"
             autocomplete="off"
           />
         </label>
@@ -126,8 +123,8 @@ const beanFilters = [...beanCounts.entries()]
 
       <Cell col="1 / 13" class="logs-cell">
         <div class="logs-head" aria-hidden="true">
-          <span class="grid-label grid-label--faint">ID</span>
-          <span class="grid-label grid-label--faint">豆 / 日時</span>
+          <span class="grid-label grid-label--faint">豆</span>
+          <span class="grid-label grid-label--faint">焙煎日</span>
           <span class="grid-label grid-label--faint logs-head__stats">
             1ハゼ · 合計 · DTR · 煎り上げ
           </span>
@@ -147,17 +144,17 @@ const beanFilters = [...beanCounts.entries()]
                     class="logs__link link-row"
                     href={`/beans/logs/${row.batchId}`}
                   >
-                    <span class="logs__id">{row.batchId}</span>
                     <span class="logs__main">
                       <span class="logs__bean">
                         {row.bean ?? "豆の紐付けなし"}
                       </span>
                       <span class="logs__meta">
-                        {row.date}
-                        {row.roaster && ` · ${row.roaster}`}
-                        {row.profileName && ` · ${row.profileName}`}
+                        {[row.roaster, row.profileName, row.batchId]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     </span>
+                    <span class="logs__date">{row.date}</span>
                     <span class="logs__stats">
                       <span class="stat">
                         <span class="stat__label">1ハゼ</span>
@@ -328,12 +325,14 @@ const beanFilters = [...beanCounts.entries()]
   .logs-head,
   .logs__link {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 8rem 20rem;
     gap: var(--spacing-lg);
     align-items: baseline;
   }
 
   .logs-head {
+    /* 行末の矢印のぶんを空けて、下の行と列を揃える */
+    padding-right: 2rem;
     padding-bottom: var(--spacing-sm);
     border-bottom: 1px solid var(--color-rule);
   }
@@ -361,8 +360,9 @@ const beanFilters = [...beanCounts.entries()]
     background: var(--color-bg-subtle);
   }
 
-  .logs__id {
+  .logs__date {
     font-size: var(--text-lead);
+    font-variant-numeric: tabular-nums;
   }
 
   .logs__main {
@@ -373,6 +373,7 @@ const beanFilters = [...beanCounts.entries()]
   }
 
   .logs__bean {
+    font-size: var(--text-lead);
     font-weight: 600;
   }
 
@@ -383,6 +384,7 @@ const beanFilters = [...beanCounts.entries()]
 
   .logs__stats {
     display: flex;
+    justify-content: space-between;
     gap: var(--spacing-lg);
   }
 
