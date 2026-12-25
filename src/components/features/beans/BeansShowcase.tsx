@@ -10,7 +10,7 @@ import {
   genreLabel,
   varietyLabel,
 } from "../../../data/bean-meta";
-import { mmss, percent } from "../../../lib/utils/klog";
+import { mmss } from "../../../lib/utils/klog";
 import type { BeanRoastLogLink } from "../../../lib/roast-logs";
 import styles from "./BeansShowcase.module.css";
 
@@ -238,8 +238,8 @@ function BeanModal({
                       <span className={styles["log-meta"]}>
                         {"1ハゼ "}
                         {mmss(log.firstCrackSec)}
-                        {" · Dev "}
-                        {percent(log.developmentPercent)}
+                        {" · Dev. Time "}
+                        {mmss(log.developmentSec)}
                         {` · ${log.batchId}`}
                       </span>
                     </a>

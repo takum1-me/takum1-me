@@ -77,7 +77,7 @@ const phaseRows: [string, string][] = [
         ["メイラード", mmss(metrics.maillardSec)],
       ] as [string, string][])
     : []),
-  ["デベロップメント", mmss(metrics.developmentSec)],
+  ["Dev. Time", mmss(metrics.developmentSec)],
 ];
 
 /** 焙煎機側の記録。ヘッダに無い項目は落とす */
@@ -106,7 +106,7 @@ const lead = [
   roastedAt,
   record.roaster,
   `1ハゼ ${mmss(metrics.firstCrackSec)}`,
-  `Dev ${percent(metrics.developmentPercent)}`,
+  `Dev. Time ${mmss(metrics.developmentSec)}`,
 ]
   .filter(Boolean)
   .join(" / ");

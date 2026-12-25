@@ -5,7 +5,7 @@ import PageHeader from "../../../components/shared/page/PageHeader.astro";
 import Grid from "../../../components/shared/grid/Grid.astro";
 import Cell from "../../../components/shared/grid/Cell.astro";
 import { getRoastLogs } from "../../../lib/roast-logs";
-import { mmss, percent, celsius } from "../../../lib/utils/klog";
+import { mmss, celsius } from "../../../lib/utils/klog";
 import { getAllBeans } from "../../../lib/microcms/beans-list";
 
 /**
@@ -126,7 +126,7 @@ const beanFilters = [...beanCounts.entries()]
           <span class="grid-label grid-label--faint">豆</span>
           <span class="grid-label grid-label--faint">焙煎日</span>
           <span class="grid-label grid-label--faint logs-head__stats">
-            1ハゼ · 合計 · DTR · 煎り上げ
+            1ハゼ · 合計 · Dev. Time · 煎り上げ
           </span>
         </div>
         {
@@ -169,9 +169,9 @@ const beanFilters = [...beanCounts.entries()]
                         </span>
                       </span>
                       <span class="stat">
-                        <span class="stat__label">DTR</span>
+                        <span class="stat__label">Dev. Time</span>
                         <span class="stat__value">
-                          {percent(row.metrics.developmentPercent)}
+                          {mmss(row.metrics.developmentSec)}
                         </span>
                       </span>
                       <span class="stat">
