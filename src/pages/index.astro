@@ -56,7 +56,8 @@ const roastingMeta = roasting
       .join(" · ")
   : "";
 
-const latestArticles = articles.slice(0, 3);
+// 隣のマスに合わせた高さが、1 行の題名でちょうど 4 件ぶん
+const latestArticles = articles.slice(0, 4);
 
 const works = worksResponse.contents
   .filter((work) => work.link)
