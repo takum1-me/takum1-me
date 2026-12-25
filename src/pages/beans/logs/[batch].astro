@@ -1,7 +1,6 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import Container from "../../../components/shared/layout/Container.astro";
-import PageHeader from "../../../components/shared/page/PageHeader.astro";
 import Grid from "../../../components/shared/grid/Grid.astro";
 import Cell from "../../../components/shared/grid/Cell.astro";
 import { getRoastLogs } from "../../../lib/roast-logs";
@@ -132,19 +131,17 @@ const description = [
   og={{ type: "article", title: pageTitle }}
 >
   <Container size="frame">
-    <PageHeader title={heading} meta={roastedAt}>
-      <p slot="aside">
-        <a href="/beans/logs">← Roast logs</a>
-        {
-          bean && (
-            <>
-              <br />
-              <a href={`/beans/${bean.id}`}>豆のページ</a>
-            </>
-          )
-        }
-      </p>
-    </PageHeader>
+    {/* グラフが主役なので、見出しは 1 マスに収めて低くする */}
+    <Grid as="header" class="batch-header">
+      <Cell col="1 / 13">
+        <p><a href="/beans/logs">← Roast logs</a></p>
+        <h1 class="grid-title-l batch-header__title">{heading}</h1>
+        <p class="batch-header__meta">
+          {roastedAt && <span>{roastedAt}</span>}
+          {bean && <a href={`/beans/${bean.id}`}>豆のページ</a>}
+        </p>
+      </Cell>
+    </Grid>
 
     <Grid class="batch-grid">
       {
@@ -184,6 +181,34 @@ const description = [
 </Layout>
 
 <style>
+  .batch-header {
+    grid-auto-rows: auto;
+  }
+
+  .batch-header__title {
+    margin-top: var(--spacing-lg);
+  }
+
+  .batch-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-xs) var(--spacing-md);
+    margin-top: var(--spacing-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .batch-header a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 0.25em;
+    transition: color var(--transition);
+  }
+
+  .batch-header a:hover {
+    color: var(--color-accent);
+  }
+
   .batch-grid {
     grid-auto-rows: auto;
   }
