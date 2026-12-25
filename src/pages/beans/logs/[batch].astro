@@ -1,7 +1,6 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import Container from "../../../components/shared/layout/Container.astro";
-import PageHeader from "../../../components/shared/page/PageHeader.astro";
 import Grid from "../../../components/shared/grid/Grid.astro";
 import Cell from "../../../components/shared/grid/Cell.astro";
 import { getRoastLogs } from "../../../lib/roast-logs";
@@ -66,7 +65,10 @@ const hasColourChange = metrics.colourChangeSec !== undefined;
 
 const metricRows: [string, string][] = [
   ...(hasColourChange
-    ? [["カラーチェンジ", mmss(metrics.colourChangeSec)] as [string, string]]
+    ? [
+        ["カラーチェンジ", mmss(metrics.colourChangeSec)] as [string, string],
+        ["メイラード", mmss(metrics.maillardSec)] as [string, string],
+      ]
     : []),
   ["1 ハゼ", mmss(metrics.firstCrackSec)],
   ["Dev. Time", mmss(metrics.developmentSec)],
@@ -77,31 +79,17 @@ const metricRows: [string, string][] = [
   ["煎り上げ温度", celsius(metrics.endTemp)],
 ];
 
-// 発達時間は Log 側に出すので、ここは 1 ハゼまでの内訳だけ
-const phaseRows: [string, string][] = hasColourChange
-  ? [
-      ["ドライ", mmss(metrics.dryingSec)],
-      ["メイラード", mmss(metrics.maillardSec)],
-    ]
-  : [];
-
 /** 焙煎機側の記録。ヘッダに無い項目は落とす */
 const recordRows = (
   [
-    ["焙煎レベル", numeric(log, "roasting_level", 2)],
     ["室温", numeric(log, "ambient_temperature", 1, "°C")],
     ["焙煎機", record.roaster],
     ["ログ番号", logNumber(record.batchId)],
   ] as [string, string | undefined][]
 ).filter((row): row is [string, string] => Boolean(row[1]));
 
-/** 中身のある欄だけを 12 カラムに等分して並べる */
-const sections = [
-  { title: "Log", rows: metricRows },
-  { title: "Phase", rows: phaseRows },
-  { title: "Record", rows: recordRows },
-].filter((section) => section.rows.length > 0);
-const sectionSpan = 12 / sections.length;
+// グラフの横に 1 列で並べる。時間と温度が先、焙煎機側の記録が後
+const rows = [...metricRows, ...recordRows];
 
 function numeric(
   source: KlogLog,
@@ -132,19 +120,19 @@ const description = [
   og={{ type: "article", title: pageTitle }}
 >
   <Container size="frame">
-    <PageHeader title={heading} lead={roastedAt}>
-      <p slot="aside">
-        <a href="/beans/logs">← Roast logs</a>
-        {
-          bean && (
-            <>
-              <br />
-              <a href={`/beans/${bean.id}`}>豆のページ</a>
-            </>
-          )
-        }
-      </p>
-    </PageHeader>
+    {/* グラフが主役なので、見出しは 1 行に収める */}
+    <Grid as="header" class="batch-header">
+      <Cell col="1 / 13">
+        <div class="batch-header__row">
+          <h1 class="grid-title-m">{heading}</h1>
+          {roastedAt && <p class="batch-header__date">{roastedAt}</p>}
+          <nav class="batch-header__links" aria-label="関連ページ">
+            {bean && <a href={`/beans/${bean.id}`}>豆のページ</a>}
+            <a href="/beans/logs">Roast logs</a>
+          </nav>
+        </div>
+      </Cell>
+    </Grid>
 
     <Grid class="batch-grid">
       {
@@ -156,34 +144,66 @@ const description = [
         )
       }
 
-      <Cell col="1 / 13" as="figure" class="chart">
-        <h2 class="grid-heading">Curve</h2>
+      <Cell col="1 / 9" as="figure" class="chart">
         <Fragment set:html={chart} />
       </Cell>
 
-      {
-        sections.map(({ title, rows }, i) => (
-          <Cell
-            col={`${1 + i * sectionSpan} / ${1 + (i + 1) * sectionSpan}`}
-            as="section"
-          >
-            <h2 class="grid-heading">{title}</h2>
-            <dl class="rows">
-              {rows.map(([label, value]) => (
-                <div class="row">
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Cell>
-        ))
-      }
+      <Cell col="9 / 13">
+        <dl class="rows">
+          {
+            rows.map(([label, value]) => (
+              <div class="row">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </Cell>
     </Grid>
   </Container>
 </Layout>
 
 <style>
+  .batch-header {
+    grid-auto-rows: auto;
+  }
+
+  .batch-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-xs) var(--spacing-md);
+  }
+
+  .batch-header__date {
+    color: var(--color-ink-muted);
+  }
+
+  .batch-header__links {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-left: auto;
+  }
+
+  @media (width <= 48rem) {
+    .batch-header__links {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+
+  .batch-header a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 0.25em;
+    transition: color var(--transition);
+  }
+
+  .batch-header a:hover {
+    color: var(--color-accent);
+  }
+
   .batch-grid {
     grid-auto-rows: auto;
   }
@@ -196,14 +216,12 @@ const description = [
   }
 
   .chart {
-    gap: var(--spacing-md);
     margin: 0;
   }
 
   .rows {
     display: flex;
     flex-direction: column;
-    margin-top: var(--spacing-md);
   }
 
   .row {
@@ -212,7 +230,10 @@ const description = [
     justify-content: space-between;
     gap: var(--spacing-sm);
     padding-block: var(--spacing-sm);
-    border-top: 1px solid var(--color-rule);
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--color-line-strong);
   }
 
   .row dt {
