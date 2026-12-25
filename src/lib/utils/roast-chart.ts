@@ -18,8 +18,8 @@ import {
  */
 
 /** 論理サイズ。ページ側で width:100% にして使う */
-const WIDTH = 960;
-const HEIGHT = 420;
+const WIDTH = 720;
+const HEIGHT = 440;
 const PAD = { top: 18, right: 52, bottom: 58, left: 46 };
 /** 目盛りと凡例のベースライン（プロット下端からの距離） */
 const TICK_BASELINE = 20;
