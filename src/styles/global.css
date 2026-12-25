@@ -519,7 +519,11 @@
     letter-spacing: var(--text-flavor--letter-spacing);
   }
 
+  /* 背景を文字の形に抜くので、色は背景の箱の中にしか付かない。行間を詰めたままだと
+     g や p の下が切れる。箱だけ広げ、同じぶんを負の余白で戻して並びは変えない */
   .flavor-words__word {
+    margin: -0.1em -0.05em -0.2em;
+    padding: 0.1em 0.05em 0.2em;
     background: linear-gradient(
       90deg,
       var(--color-flavor-from),
