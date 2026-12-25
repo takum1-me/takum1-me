@@ -35,8 +35,8 @@ const { log, metrics } = record;
 const roastedAt = record.roastedAt
   ? new Date(record.roastedAt).toLocaleString("ja-JP", {
       year: "numeric",
-      month: "long",
-      day: "numeric",
+      month: "2-digit",
+      day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
       timeZone: "Asia/Tokyo",
@@ -66,25 +66,25 @@ const hasColourChange = metrics.colourChangeSec !== undefined;
 const metricRows: [string, string][] = [
   ...(hasColourChange
     ? [
-        ["カラーチェンジ", mmss(metrics.colourChangeSec)] as [string, string],
-        ["メイラード", mmss(metrics.maillardSec)] as [string, string],
+        ["Colour change", mmss(metrics.colourChangeSec)] as [string, string],
+        ["Maillard", mmss(metrics.maillardSec)] as [string, string],
       ]
     : []),
-  ["1 ハゼ", mmss(metrics.firstCrackSec)],
+  ["1st crack", mmss(metrics.firstCrackSec)],
   ["Dev. Time", mmss(metrics.developmentSec)],
   ["DTR", percent(metrics.developmentPercent)],
   // 焙煎終了の時刻と同じ値なので、行はこちらに寄せる
-  ["焙煎時間", mmss(metrics.totalSec)],
+  ["Total", mmss(metrics.totalSec)],
   // 最大値ではなく終了時点の温度
-  ["煎り上げ温度", celsius(metrics.endTemp)],
+  ["End temp", celsius(metrics.endTemp)],
 ];
 
 /** 焙煎機側の記録。ヘッダに無い項目は落とす */
 const recordRows = (
   [
-    ["室温", numeric(log, "ambient_temperature", 1, "°C")],
-    ["焙煎機", record.roaster],
-    ["ログ番号", logNumber(record.batchId)],
+    ["Room temp", numeric(log, "ambient_temperature", 1, "°C")],
+    ["Roaster", record.roaster],
+    ["Log no.", logNumber(record.batchId)],
   ] as [string, string | undefined][]
 ).filter((row): row is [string, string] => Boolean(row[1]));
 
@@ -127,7 +127,7 @@ const description = [
           <h1 class="grid-title-m">{heading}</h1>
           {roastedAt && <p class="batch-header__date">{roastedAt}</p>}
           <nav class="batch-header__links" aria-label="関連ページ">
-            {bean && <a href={`/beans/${bean.id}`}>豆のページ</a>}
+            {bean && <a href={`/beans/${bean.id}`}>Bean</a>}
             <a href="/beans/logs">Roast logs</a>
           </nav>
         </div>

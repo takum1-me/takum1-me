@@ -73,7 +73,7 @@ function FlavorWords({
 }
 
 /** 在庫の表示。焼いた豆はふつう在庫があるので、切れているときだけ出す */
-const SOLD_OUT = "在庫切れ";
+const SOLD_OUT = "Sold out";
 
 /** カード表示に必要な派生データをまとめた型 */
 interface BeanView {
@@ -144,14 +144,14 @@ function BeanModal({
   const specs: { label: string; value: string }[] = [];
   if (view.countries.length)
     specs.push({
-      label: "産地",
+      label: "Origin",
       value: view.countries.map((c) => `${c.flag} ${c.label}`).join(", "),
     });
   if (view.varieties.length)
-    specs.push({ label: "品種", value: view.varieties.join(", ") });
+    specs.push({ label: "Variety", value: view.varieties.join(", ") });
   if (view.processes.length)
-    specs.push({ label: "精製", value: view.processes.join(", ") });
-  if (roasts.length) specs.push({ label: "焙煎度", value: roasts.join(", ") });
+    specs.push({ label: "Process", value: view.processes.join(", ") });
+  if (roasts.length) specs.push({ label: "Roast", value: roasts.join(", ") });
 
   return (
     <div
@@ -228,7 +228,7 @@ function BeanModal({
                         {formatLogDate(log.roastedAt)}
                       </span>
                       <span className={styles["log-meta"]}>
-                        {"1ハゼ "}
+                        {"1st crack "}
                         {mmss(log.firstCrackSec)}
                         {" · Dev. Time "}
                         {mmss(log.developmentSec)}
@@ -388,7 +388,7 @@ export default function BeansShowcase({
               onClick={() => setFilter("all")}
               type="button"
             >
-              すべて ({views.length})
+              All ({views.length})
             </button>
             <button
               className="box-button"
@@ -396,7 +396,7 @@ export default function BeansShowcase({
               onClick={() => setFilter("available")}
               type="button"
             >
-              在庫あり ({availableCount})
+              In stock ({availableCount})
             </button>
           </div>
         </div>

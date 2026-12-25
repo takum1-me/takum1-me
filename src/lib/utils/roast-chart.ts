@@ -253,9 +253,9 @@ export function buildRoastChartSvg(
  */
 function legendMarks(hasTarget: boolean): string {
   const items: [string, string][] = [
-    ["line--temp", "豆温度"],
-    ["line--mean", "平均温度"],
-    ...(hasTarget ? ([["line--target", "目標"]] as [string, string][]) : []),
+    ["line--temp", "Bean temp"],
+    ["line--mean", "Mean temp"],
+    ...(hasTarget ? ([["line--target", "Target"]] as [string, string][]) : []),
     ["line--ror", "RoR ℃/min"],
   ];
   const y = PAD.top + PLOT_H + LEGEND_BASELINE;
