@@ -369,7 +369,7 @@ export default function CuppingTimer() {
 
   let status = "数字を押すと時間を変えられます。";
   if (running) {
-    status = "計測中。ページを閉じても、開き直せば続きから表示します。";
+    status = "計測中。開き直しても続きから表示します。";
   } else if (elapsed > 0) {
     status = "一時停止中";
   }
@@ -400,7 +400,11 @@ export default function CuppingTimer() {
               <div className={styles.mark__head}>
                 <span className={styles.mark__label}>{mark.label}</span>
                 <span className={styles.mark__target}>
-                  {done ? "到達" : isPristine ? "" : shortClock(mark.targetMs)}
+                  {done
+                    ? "時間です"
+                    : isPristine
+                      ? ""
+                      : shortClock(mark.targetMs)}
                 </span>
               </div>
 
@@ -453,7 +457,7 @@ export default function CuppingTimer() {
       </div>
 
       <div className={styles.sound}>
-        <span className={styles.sound__label}>到達を知らせる</span>
+        <span className={styles.sound__label}>時間を知らせる</span>
         {marks.map((mark) => (
           <label key={mark.soundKey} className={styles.sound__item}>
             <input

@@ -34,7 +34,7 @@ const rows = logs.map((log) => {
     /** 豆フィルタの照合キー。紐付けの無いログは "none" にまとめる */
     beanKey: log.beanId ?? "none",
     // 検索対象をまとめた 1 本の文字列（小文字化して data 属性に載せる）
-    haystack: [log.batchId, bean, log.roaster, log.profileName, date, log.note]
+    haystack: [log.batchId, bean, log.roaster, date, log.note]
       .filter(Boolean)
       .join(" ")
       .toLowerCase(),
@@ -60,13 +60,13 @@ const beanFilters = [...beanCounts.entries()]
 
 <Layout
   title="焙煎ログ - Beans - takum1.me"
-  description="いろいろな焙煎機で焼いたバッチのログ一覧。"
+  description="いろいろな焙煎機で焼いたときの、温度と RoR の記録です。"
 >
   <Container size="frame">
     <PageHeader
       word="Logs"
       title="焙煎ログ"
-      lead="いろいろな焙煎機で焼いたログです。バッチごとの温度と RoR の推移を残しています。"
+      lead="いろいろな焙煎機で焼いたときの、温度と RoR の記録です。"
     >
       <p slot="aside">
         <a href="/beans">← Beans</a>
@@ -152,7 +152,7 @@ const beanFilters = [...beanCounts.entries()]
                         {row.bean ?? "豆の紐付けなし"}
                       </span>
                       <span class="logs__meta">
-                        {[row.roaster, row.profileName, logNumber(row.batchId)]
+                        {[row.roaster, logNumber(row.batchId)]
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
@@ -190,7 +190,9 @@ const beanFilters = [...beanCounts.entries()]
             </ul>
           )
         }
-        <p class="none" id="log-none" hidden>該当する焙煎ログがありません。</p>
+        <p class="none" id="log-none" hidden>
+          条件に合う焙煎ログがありません。
+        </p>
       </Cell>
     </Grid>
   </Container>
@@ -328,7 +330,7 @@ const beanFilters = [...beanCounts.entries()]
   .logs-head,
   .logs__link {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem 21rem;
+    grid-template-columns: minmax(0, 1fr) 8rem auto;
     gap: var(--spacing-lg);
     align-items: baseline;
   }
@@ -381,18 +383,18 @@ const beanFilters = [...beanCounts.entries()]
     font-size: var(--text-small);
   }
 
+  /* 見出しと値の左端を揃える。桁数がほぼ同じ値ばかりなので、右寄せにしなくても
+     比べられる。列幅を中身で決めると見出しと値でずれるので、固定にする */
   .logs__stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: 3rem 3rem 5rem 4rem;
+    gap: var(--spacing-lg);
     white-space: nowrap;
-    gap: var(--spacing-md);
-    text-align: right;
   }
 
   .stat {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
   }
 
   /* 項目名は表の頭に 1 度だけ出す。見出しの無いスマホ幅では各行に出す */
@@ -409,6 +411,7 @@ const beanFilters = [...beanCounts.entries()]
 
   .stat__value {
     font-size: var(--text-lead);
+    font-variant-numeric: tabular-nums;
   }
 
   .empty,
@@ -429,11 +432,8 @@ const beanFilters = [...beanCounts.entries()]
     }
 
     .logs__stats {
-      text-align: left;
-    }
-
-    .stat {
-      align-items: flex-start;
+      grid-template-columns: repeat(4, auto);
+      gap: var(--spacing-md);
     }
 
     .stat__label {

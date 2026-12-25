@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Container from "../components/shared/layout/Container.astro";
-import PageHeader from "../components/shared/page/PageHeader.astro";
+import BeansHeader from "../components/features/beans/BeansHeader.astro";
 import { BeansShowcase } from "../components/features/beans";
 import { getAllBeans, sortBeansForDisplay } from "../lib/microcms/beans-list";
 import { getRoastLogLinksByBean } from "../lib/roast-logs";
@@ -10,19 +10,9 @@ const sorted = sortBeansForDisplay(await getAllBeans());
 const roastLogs = getRoastLogLinksByBean();
 ---
 
-<Layout title="Beans" description="takum1が焙煎している豆のリストです。">
+<Layout title="Beans" description="takum1 が焙煎している豆の一覧です。">
   <Container size="frame">
-    <PageHeader
-      word="Beans"
-      title="焙煎豆リスト"
-      lead="少量ずつ選んだ生豆を、いろいろな焙煎機で焼いています。飲んでみたい豆があれば、気軽に連絡してください。"
-    >
-      <p slot="aside">
-        味の名前の色は、その豆で感じたフレーバーの色です。<br />
-        <a href="/beans/logs">焙煎ログを見る</a><br />
-        <a href="/cupping">カッピングタイマー</a>
-      </p>
-    </PageHeader>
+    <BeansHeader />
 
     <BeansShowcase beans={sorted} roastLogs={roastLogs} client:load />
   </Container>

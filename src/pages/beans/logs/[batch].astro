@@ -159,9 +159,6 @@ const description = [
       <Cell col="1 / 13" as="figure" class="chart">
         <h2 class="grid-heading">Curve</h2>
         <Fragment set:html={chart} />
-        <figcaption>
-          左軸は ℃、右軸は ℃/min。投入直後の RoR は枠外です。
-        </figcaption>
       </Cell>
 
       {
@@ -201,12 +198,6 @@ const description = [
   .chart {
     gap: var(--spacing-md);
     margin: 0;
-  }
-
-  .chart figcaption {
-    color: var(--color-ink-faint);
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
   }
 
   .rows {

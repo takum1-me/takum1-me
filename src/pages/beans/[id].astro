@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Container from "../../components/shared/layout/Container.astro";
-import PageHeader from "../../components/shared/page/PageHeader.astro";
+import BeansHeader from "../../components/features/beans/BeansHeader.astro";
 import { BeansShowcase } from "../../components/features/beans";
 import {
   getAllBeans,
@@ -50,17 +50,7 @@ const summary =
   og={{ type: "article", title: `${bean.name} - Beans - takum1.me` }}
 >
   <Container size="frame">
-    <PageHeader
-      word="Beans"
-      title="焙煎豆リスト"
-      lead="いろいろな焙煎機で焼いています。飲みたい豆があったらいつでも言ってね。"
-    >
-      <p slot="aside">
-        カードの下の色は、飲んで感じたフレーバーの色です。<br />
-        <a href="/beans/logs">焙煎ログ</a><br />
-        <a href="/cupping">カッピングタイマー</a>
-      </p>
-    </PageHeader>
+    <BeansHeader />
 
     <BeansShowcase
       beans={beans}

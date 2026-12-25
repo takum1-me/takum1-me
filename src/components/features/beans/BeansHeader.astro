@@ -1,0 +1,18 @@
+---
+/**
+ * 豆の一覧の見出し。/beans と、豆を開いた状態の /beans/<id> は同じ画面なので、
+ * 文章がずれないようにここで 1 つにまとめる。
+ */
+import PageHeader from "../../shared/page/PageHeader.astro";
+---
+
+<PageHeader
+  word="Beans"
+  title="焙煎豆リスト"
+  lead="生豆を少しずつ選んで、いろいろな焙煎機で焼いています。飲んでみたい豆があったら、いつでも声をかけてください。"
+>
+  <p slot="aside">
+    <a href="/beans/logs">焙煎ログを見る</a><br />
+    <a href="/cupping">カッピングタイマー</a>
+  </p>
+</PageHeader>
