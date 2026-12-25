@@ -42,15 +42,6 @@
   flex-direction: column;
   gap: var(--spacing-md);
   padding: var(--spacing-cell);
-  transition:
-    background-color var(--transition),
-    color var(--transition);
-}
-
-/* 走っているあいだは墨のベタにして、遠目にも動いているとわかるようにする */
-.elapsed--running {
-  background: var(--color-ink);
-  color: var(--color-on-ink);
 }
 
 .elapsed__time {
@@ -68,10 +59,6 @@
 .elapsed__cs {
   color: var(--color-ink-faint);
   font-size: clamp(1.5rem, 5vw, 3.5rem);
-}
-
-.elapsed--running .elapsed__cs {
-  color: var(--color-line-strong);
 }
 
 /* ---- ブレイク / 飲み始め ---- */
@@ -104,7 +91,7 @@
 }
 
 .mark--done .mark__label {
-  color: var(--color-ink);
+  color: var(--color-on-accent);
 }
 
 .mark__head {
@@ -121,7 +108,7 @@
 }
 
 .mark--done .mark__target {
-  color: var(--color-ink);
+  color: var(--color-on-accent);
 }
 
 .mark__time {
@@ -131,18 +118,18 @@
   line-height: 1;
 }
 
+.mark--done .mark__time {
+  color: var(--color-on-accent);
+}
+
 .mark__clock {
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  font-size: clamp(2.125rem, 8vw, 5.5rem);
   letter-spacing: -0.02em;
 }
 
 .mark__cs {
   color: var(--color-ink-faint);
   font-size: var(--text-lead);
-}
-
-.mark--done .mark__cs {
-  color: var(--color-ink);
 }
 
 /* 走らせる前の数字は、そのまま書き換えられる設定欄。破線だけを足して、
@@ -155,7 +142,7 @@
   border-radius: 0;
   background: none;
   color: inherit;
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  font-size: clamp(2.125rem, 8vw, 5.5rem);
   letter-spacing: -0.02em;
   text-align: center;
 }
@@ -194,6 +181,14 @@
   background: var(--color-ink);
 }
 
+.mark--done .mark__bar {
+  border-color: var(--color-on-accent);
+}
+
+.mark--done .mark__fill {
+  background: var(--color-on-accent);
+}
+
 /* ---- 3 つまとめて動かすボタン ---- */
 .controls {
   display: grid;
@@ -221,7 +216,7 @@
 .primary {
   padding: var(--spacing-lg) var(--spacing-cell);
   background: var(--color-accent);
-  color: var(--color-ink);
+  color: var(--color-on-accent);
   font-size: var(--text-title-m);
   line-height: 1;
   text-align: left;
@@ -232,9 +227,15 @@
   color: var(--color-on-ink);
 }
 
+/* 走っているあいだは地の色に戻す。目立たせたいのは数字のほう */
 .primary--running {
-  background: var(--color-ink);
-  color: var(--color-on-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.primary--running:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-ink);
 }
 
 .secondary {

@@ -99,6 +99,9 @@
   --color-rule: #2a2521;
   --color-on-ink: #faf8f5;
 
+  /* アクセント色のベタに載せる文字 */
+  --color-on-accent: #2a2521;
+
   /* --- Layout ------------------------------------------------------------ */
   --container-prose: 44rem;
   --container-page: 64rem;
@@ -151,6 +154,7 @@
   --color-accent-soft: rgb(239 236 230 / 12%);
   --color-rule: #4a4743;
   --color-on-ink: #161514;
+  --color-on-accent: #161514;
 
   color-scheme: dark;
 }
