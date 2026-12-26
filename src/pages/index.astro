@@ -1,7 +1,7 @@
 ---
 /**
  * トップページ（A-1 グリッド）。
- * 名前、直前に焼いた豆、自己紹介、書いたものだけを 1 画面に収める。
+ * 名前、直前に焼いた豆、書いたものだけを 1 画面に収める。
  * 写真・曲・つくったものは載せない（2026-12-25）。
  */
 import Layout from "../layouts/Layout.astro";
@@ -69,15 +69,8 @@ const latestArticles = articles.slice(0, 4);
 <Layout title="takum1.me">
   <Container size="frame">
     <Grid class="top-grid">
-      <!-- 自己紹介と名前。PC では名前の右に置き、下の Writing と Beans と左右の境目を揃える -->
-      <Cell col="7 / 13" row="1 / 2">
-        <p class="grid-statement">
-          Undergraduate / Brewer.<br />
-          大学で情報科学を学びながら、<br />
-          コーヒーを焙煎しています。
-        </p>
-      </Cell>
-      <Cell col="1 / 7" row="1 / 2" fit class="top-name">
+      <!-- 名前だけを大きく組む。説明の文は置かない（2026-12-26） -->
+      <Cell col="1 / 13" row="1 / 2" fit class="top-name">
         <h1 class="grid-giant top-name__word">takum1</h1>
       </Cell>
 
@@ -168,12 +161,14 @@ const latestArticles = articles.slice(0, 4);
   /* 字面の下端をマスの罫線に寄せる */
   .top-name {
     justify-content: flex-end;
+    min-height: 11rem;
     padding-bottom: 0;
+    container-type: size;
   }
 
-  /* 横長の画面では、幅ではなく高さに合わせて字を小さくする */
+  /* マスの幅と高さの、先にいっぱいになるほうに字の大きさを合わせる */
   .top-name__word {
-    font-size: min(var(--text-giant), max(8rem, 128svh - 46.5rem));
+    font-size: min(var(--text-giant), 100cqb / var(--text-giant--line-height));
     margin-left: -0.04em;
     margin-bottom: -0.02em;
   }
@@ -260,14 +255,12 @@ const latestArticles = articles.slice(0, 4);
       grid-template-rows: none;
     }
 
-    /* 自己紹介と名前は 1 つのマスに見せる */
     .top-name {
-      margin-top: -1px;
-      padding-top: 0;
+      min-height: 0;
+      container-type: inline-size;
     }
 
     .top-name__word {
-      margin-top: var(--spacing-xl);
       font-size: var(--text-giant);
     }
 
