@@ -71,39 +71,14 @@ const latestArticles = articles.slice(0, 4);
   <Container size="frame">
     <Grid class="top-grid">
       <!-- 名前だけを大きく組む。説明の文は置かない（2026-12-26） -->
-      <Cell
-        col={latestRoast ? "1 / 7" : "1 / 13"}
-        row="1 / 2"
-        fit
-        class="top-name"
-      >
+      <Cell col="1 / 7" row="1 / 3" fit class="top-name">
         <h1 class="grid-giant top-name__word">takum1</h1>
       </Cell>
-
-      <!-- 直前の焙煎のカーブ。スマホでは名前の横に空きがないので出さない -->
-      {
-        latestRoast && (
-          <Cell
-            col="7 / 13"
-            row="1 / 2"
-            bleed
-            href={`/beans/logs/${latestRoast.batchId}`}
-            class="top-curve"
-          >
-            <Fragment
-              set:html={buildRoastCurveSvg(
-                latestRoast.log,
-                `${roasting?.name ?? ""} roast log`,
-              )}
-            />
-          </Cell>
-        )
-      }
 
       <!-- 豆。Writing と同じ形で、Beans の見出しの下に直前に焼いた豆が続く -->
       <Cell
         col="7 / 13"
-        row={roasting ? "2 / 3" : "2 / 4"}
+        row={roasting ? "1 / 2" : "1 / 4"}
         href="/beans"
         class="top-cta"
       >
@@ -117,11 +92,19 @@ const latestArticles = articles.slice(0, 4);
         roasting && (
           <Cell
             col="7 / 13"
-            row="3 / 4"
+            row="2 / 4"
             spread
             href={beanPath(roasting)}
             class="top-roast"
           >
+            {latestRoast && (
+              <Fragment
+                set:html={buildRoastCurveSvg(
+                  latestRoast.log,
+                  `${roasting.name} roast log`,
+                )}
+              />
+            )}
             <div>
               {roastedOn && (
                 <p class="grid-number top-roast__date">
@@ -137,7 +120,7 @@ const latestArticles = articles.slice(0, 4);
       }
 
       <!-- 書いたもの -->
-      <Cell col="1 / 7" row="2 / 4">
+      <Cell col="1 / 7" row="3 / 4">
         <div class="grid-tag top-rule">
           <h2 class="grid-heading">Writing</h2>
           <a class="grid-label text-link" href="/blog">All</a>
@@ -169,15 +152,15 @@ const latestArticles = articles.slice(0, 4);
 <style>
   /* --- 1 画面に収める --------------------------------------------------- */
 
-  /* 高さの余りは名前の行が受け持つ。Writing が 2 行ぶんにまたがるので、
-     Beans の見出しの行は中身の高さで固定して、余りが入らないようにする */
+  /* 左は名前の下に Writing、右は Beans の見出しの下に豆を置く。
+     高さの余りは 2 行目が受け持ち、名前と豆のマスが伸びる */
   .top-grid {
     grid-template-rows:
-      1fr
       calc(
         var(--spacing-cell) + var(--text-heading) *
           var(--text-heading--line-height) + var(--spacing-sm) + 1px
       )
+      1fr
       auto;
     grid-auto-rows: auto;
   }
@@ -197,13 +180,6 @@ const latestArticles = articles.slice(0, 4);
     font-size: min(37.5cqi, 100cqb / var(--text-giant--line-height));
     margin-left: -0.04em;
     margin-bottom: -0.02em;
-  }
-
-  /* --- 直前の焙煎のカーブ ------------------------------------------------ */
-
-  /* 矢印はカーブと重なるので出さない */
-  .top-curve::after {
-    content: none;
   }
 
   /* --- 直前に焼いた豆 ------------------------------------------------------- */
@@ -240,7 +216,9 @@ const latestArticles = articles.slice(0, 4);
     border-bottom: 1px solid var(--color-rule);
   }
 
+  /* 焙煎のカーブは文字の後ろに敷く（SVG 側で z-index: -1） */
   .top-roast {
+    isolation: isolate;
     margin-top: -1px;
     padding-top: 0.625rem;
   }
@@ -286,10 +264,6 @@ const latestArticles = articles.slice(0, 4);
   @media (width <= 48rem) {
     .top-grid {
       grid-template-rows: none;
-    }
-
-    .top-curve {
-      display: none;
     }
 
     .top-name {
