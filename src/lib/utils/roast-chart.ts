@@ -248,7 +248,8 @@ export function buildRoastChartSvg(
 }
 
 /**
- * 目盛りも枠も無い、線だけのグラフ（トップページの豆のマス用）。
+ * 目盛りも枠も無い、線だけのグラフ（トップページの豆のマスの背景）。
+ * 上に文字が載るので、線は薄くする。
  * position: relative の箱に端まで敷き、縦横比に合わせて伸び縮みする。
  * 線の太さは変わらない。
  */
@@ -263,8 +264,8 @@ export function buildRoastCurveSvg(log: KlogLog, label: string): string {
   const xs = time.slice(0, inRoast);
 
   const x = linear(0, Math.max(endSec, 60), 0, WIDTH);
-  // 上端に線が張り付かないよう、少しだけ余白を取る
-  const y = linear(0, (metrics.peakTemp ?? 240) * 1.06, HEIGHT, 0);
+  // 上端の矢印に重ならないよう、少し余白を取る
+  const y = linear(0, (metrics.peakTemp ?? 240) * 1.25, HEIGHT, 0);
   const settled = (ror ?? []).filter(
     (v, i) => (xs[i] ?? 0) >= ROR_WINDOW_START && Number.isFinite(v),
   );
@@ -279,8 +280,8 @@ export function buildRoastCurveSvg(log: KlogLog, label: string): string {
     `<style>
 .roast-curve { position: absolute; inset: 0; width: 100%; height: 100%; }
 .roast-curve polyline { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.roast-curve__temp { stroke: var(--color-ink); stroke-width: 5; }
-.roast-curve__ror { stroke: var(--color-roast-ror); stroke-width: 3; }
+.roast-curve__temp { stroke: var(--color-ink); stroke-width: 3.5; opacity: 0.3; }
+.roast-curve__ror { stroke: var(--color-roast-ror); stroke-width: 2.25; opacity: 0.5; }
 </style>`,
     polyline(xs, settledRor, x, r, 'class="roast-curve__ror"'),
     polyline(xs, temp, x, y, 'class="roast-curve__temp"'),

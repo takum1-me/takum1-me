@@ -93,6 +93,7 @@ const latestArticles = articles.slice(0, 4);
           <Cell
             col="7 / 13"
             row="2 / 4"
+            spread
             href={beanPath(roasting)}
             class="top-roast"
           >
@@ -217,17 +218,17 @@ const latestArticles = articles.slice(0, 4);
   }
 
   .top-roast {
+    isolation: isolate;
     gap: var(--spacing-lg);
     margin-top: -1px;
     padding-top: 0.625rem;
   }
 
-  /* 焙煎のカーブは文字の下の残りを、マスの端まで使う */
+  /* 焙煎のカーブはマスいっぱいに敷き、文字をその上に重ねる */
   .top-roast__curve {
-    position: relative;
-    flex: 1;
-    min-height: 9rem;
-    margin: 0 calc(var(--spacing-cell) * -1) calc(var(--spacing-cell) * -1);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
   }
 
   .top-roast__date {
@@ -280,6 +281,10 @@ const latestArticles = articles.slice(0, 4);
 
     .top-name__word {
       font-size: var(--text-giant);
+    }
+
+    .top-roast {
+      min-height: 20rem;
     }
 
     .top-post {
