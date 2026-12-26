@@ -18,7 +18,9 @@ import {
 } from "../lib/microcms/beans-list";
 import { fetchNoteRSS, type NoteArticle } from "../lib/note-rss";
 import { processLabel } from "../data/bean-meta";
+import { getDisplayWorks, type DisplayWork } from "../lib/works";
 import { getRoastLogs } from "../lib/roast-logs";
+import { buildRoastCurveSvg } from "../lib/utils/roast-chart";
 import { beanRoasts } from "../lib/utils/bean-roasts";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
@@ -34,9 +36,10 @@ async function safely<T>(load: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-const [beans, articles] = await Promise.all([
+const [beans, articles, works] = await Promise.all([
   safely<Bean[]>(getAllBeans, []),
   safely<NoteArticle[]>(() => fetchNoteRSS(), []),
+  safely<DisplayWork[]>(getDisplayWorks, []),
 ]);
 
 // 直前に焼いた豆: 焙煎ログの新しい順に、いま出せる豆を探す。
@@ -63,35 +66,36 @@ const roastingMeta = roasting
       .join(" · ")
   : "";
 
-const latestArticles = articles.slice(0, 4);
+// 記事は画面が高いほど多く見せる
+const LIST_MAX = 7;
+const latestArticles = articles.slice(0, LIST_MAX);
+
+// 自分でつくったもの。このサイト自身は、いま見ているページなので出さない
+const personalWorks = works
+  .filter((work) => work.type === "personal" && work.url.startsWith("http"))
+  .filter((work) => new URL(work.url).host !== "takum1.me")
+  .slice(0, 4);
 ---
 
 <Layout title="takum1.me">
   <Container size="frame">
     <Grid class="top-grid">
       <!-- 名前だけを大きく組む。説明の文は置かない（2026-12-26） -->
-      <Cell col="1 / 13" row="1 / 2" fit class="top-name">
+      <Cell
+        col={roasting ? "1 / 7" : "1 / 13"}
+        row="1 / 2"
+        fit
+        class="top-name"
+      >
         <h1 class="grid-giant top-name__word">takum1</h1>
       </Cell>
 
-      <!-- 豆。Writing と同じ形で、Beans の見出しの下に直前に焼いた豆が続く -->
-      <Cell
-        col="7 / 13"
-        row={roasting ? "2 / 3" : "2 / 4"}
-        href="/beans"
-        class="top-cta"
-      >
-        <span class="grid-heading top-cta__word">Beans</span>
-        <span class="grid-label top-cta__all"
-          ><span class="text-link">All</span></span
-        >
-      </Cell>
-
+      <!-- 直前に焼いた豆。名前と同じ高さの横長のマス -->
       {
         roasting && (
           <Cell
             col="7 / 13"
-            row="3 / 4"
+            row="1 / 2"
             spread
             href={beanPath(roasting)}
             class="top-roast"
@@ -106,17 +110,50 @@ const latestArticles = articles.slice(0, 4);
               {roastingMeta && <p class="top-roast__meta">{roastingMeta}</p>}
             </div>
             <FlavorWords notes={roastingNotes} max={3} />
+            {latestRoast && (
+              <div
+                class="top-roast__curve"
+                set:html={buildRoastCurveSvg(
+                  latestRoast.log,
+                  `${roasting.name} roast log`,
+                )}
+              />
+            )}
           </Cell>
         )
       }
 
+      <!-- つくったもの。行がマスの高さを等分し、数が少なくても空きを残さない -->
+      <Cell col="7 / 13" row="2 / 3">
+        <div class="grid-tag top-rule">
+          <h2 class="grid-heading">Works</h2>
+          <a class="grid-label text-link" href="/works">All</a>
+        </div>
+        <ul class="top-works">
+          {
+            personalWorks.map((work) => (
+              <li>
+                <a
+                  class="top-work link-row"
+                  href={work.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="top-work__title">{work.title}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </Cell>
+
       <!-- 書いたもの -->
-      <Cell col="1 / 7" row="2 / 4">
+      <Cell col="1 / 7" row="2 / 3">
         <div class="grid-tag top-rule">
           <h2 class="grid-heading">Writing</h2>
           <a class="grid-label text-link" href="/blog">All</a>
         </div>
-        <ul class="top-posts">
+        <ul class="top-list">
           {
             latestArticles.map((article) => (
               <li>
@@ -143,16 +180,10 @@ const latestArticles = articles.slice(0, 4);
 <style>
   /* --- 1 画面に収める --------------------------------------------------- */
 
-  /* 高さの余りは名前の行が受け持つ。Writing が 2 行ぶんにまたがるので、
-     Beans の見出しの行は中身の高さで固定して、余りが入らないようにする */
+  /* 上の段は名前と豆、下の段は Writing と Beans。
+     高さの余りは上の段が受け持つ */
   .top-grid {
-    grid-template-rows:
-      1fr
-      calc(
-        var(--spacing-cell) + var(--text-heading) *
-          var(--text-heading--line-height) + var(--spacing-sm) + 1px
-      )
-      auto;
+    grid-template-rows: 1fr auto;
     grid-auto-rows: auto;
   }
 
@@ -168,7 +199,7 @@ const latestArticles = articles.slice(0, 4);
 
   /* マスの幅と高さの、先にいっぱいになるほうに字の大きさを合わせる */
   .top-name__word {
-    font-size: min(var(--text-giant), 100cqb / var(--text-giant--line-height));
+    font-size: min(37.5cqi, 100cqb / var(--text-giant--line-height));
     margin-left: -0.04em;
     margin-bottom: -0.02em;
   }
@@ -185,35 +216,59 @@ const latestArticles = articles.slice(0, 4);
     letter-spacing: -0.01em;
   }
 
-  /* 見出しと豆のマスのあいだの罫線は消し、見出しの下線だけを残す */
-  .top-cta {
-    flex-direction: row;
-    padding-bottom: 0;
-  }
-
-  .top-cta::after {
-    content: none;
-  }
-
-  .top-cta__word {
-    flex: 1;
-  }
-
-  .top-cta__word,
-  .top-cta__all {
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: var(--spacing-sm);
-    border-bottom: 1px solid var(--color-rule);
-  }
-
   .top-roast {
-    margin-top: -1px;
-    padding-top: 0.625rem;
+    isolation: isolate;
+    gap: var(--spacing-lg);
+  }
+
+  /* 焙煎のカーブはマスいっぱいに敷き、文字をその上に重ねる */
+  .top-roast__curve {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
   }
 
   .top-roast__date {
     margin-bottom: var(--spacing-xs);
+  }
+
+  /* --- つくったもの ------------------------------------------------------- */
+
+  .top-works {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .top-works li {
+    display: flex;
+    flex: 1;
+  }
+
+  .top-works li + li {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .top-work {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding-block: 0.125rem;
+  }
+
+  /* 豆の名前と張り合わないよう、一段小さく組む */
+  .top-work__title {
+    font-size: calc(var(--text-title-l) * 0.7);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .top-work:hover {
+    color: var(--color-accent-strong);
   }
 
   /* --- 書いたもの ------------------------------------------------------- */
@@ -223,14 +278,43 @@ const latestArticles = articles.slice(0, 4);
     border-bottom: 1px solid var(--color-rule);
   }
 
-  .top-posts {
+  .top-list {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .top-posts li + li {
+  .top-list li + li {
     border-top: 1px solid var(--color-rule);
+  }
+
+  /* 画面の高さに合わせて行数を増やし、上の段が縦に間延びしないようにする */
+  .top-list li:nth-child(n + 4) {
+    display: none;
+  }
+
+  @media (width <= 48rem) or (height >= 52.5rem) {
+    .top-list li:nth-child(4) {
+      display: list-item;
+    }
+  }
+
+  @media (width > 48rem) and (height >= 55.5rem) {
+    .top-list li:nth-child(5) {
+      display: list-item;
+    }
+  }
+
+  @media (width > 48rem) and (height >= 59rem) {
+    .top-list li:nth-child(6) {
+      display: list-item;
+    }
+  }
+
+  @media (width > 48rem) and (height >= 62rem) {
+    .top-list li:nth-child(7) {
+      display: list-item;
+    }
   }
 
   .top-post {
@@ -262,6 +346,14 @@ const latestArticles = articles.slice(0, 4);
 
     .top-name__word {
       font-size: var(--text-giant);
+    }
+
+    .top-roast {
+      min-height: 14rem;
+    }
+
+    .top-work {
+      padding-block: 0.625rem;
     }
 
     .top-post {
