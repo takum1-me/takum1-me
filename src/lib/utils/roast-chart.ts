@@ -248,8 +248,8 @@ export function buildRoastChartSvg(
 }
 
 /**
- * 目盛りも枠も無い、線だけのグラフ（トップページの豆のマスの背景）。
- * position: relative; isolation: isolate のマスに端まで敷き、縦横比に合わせて伸び縮みする。
+ * 目盛りも枠も無い、線だけのグラフ（トップページの豆のマス用）。
+ * position: relative の箱に端まで敷き、縦横比に合わせて伸び縮みする。
  * 線の太さは変わらない。
  */
 export function buildRoastCurveSvg(log: KlogLog, label: string): string {
@@ -257,17 +257,19 @@ export function buildRoastCurveSvg(log: KlogLog, label: string): string {
   const ror = series(log, "actual_ROR");
   const metrics = computeMetrics(log);
   const endSec = metrics.roastEndSec ?? time[time.length - 1] ?? 0;
+  // 太い線では細かい揺れが目立つので、ならした温度のほうを使う
+  const temp = series(log, "mean_temp") ?? series(log, "temp");
   const inRoast = time.filter((t) => t <= endSec).length;
   const xs = time.slice(0, inRoast);
 
   const x = linear(0, Math.max(endSec, 60), 0, WIDTH);
-  // 上の 3 割は豆の名前が載るので、どちらの線もその下に収める
-  const y = linear(0, (metrics.peakTemp ?? 240) * 1.45, HEIGHT, 0);
+  // 上端に線が張り付かないよう、少しだけ余白を取る
+  const y = linear(0, (metrics.peakTemp ?? 240) * 1.06, HEIGHT, 0);
   const settled = (ror ?? []).filter(
     (v, i) => (xs[i] ?? 0) >= ROR_WINDOW_START && Number.isFinite(v),
   );
-  const r = linear(0, Math.max(...settled, 10) * 1.45, HEIGHT, 0);
-  // 投入直後の跳ねは文字に重なるだけなので描かない
+  const r = linear(0, Math.max(...settled, 10) * 1.06, HEIGHT, 0);
+  // 投入直後の跳ねは枠から外れるだけなので描かない
   const settledRor = ror?.map((v, i) =>
     (time[i] ?? 0) >= ROR_WINDOW_START ? v : NaN,
   );
@@ -275,15 +277,13 @@ export function buildRoastCurveSvg(log: KlogLog, label: string): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="none" class="roast-curve" role="img" aria-label="${esc(label)}">`,
     `<style>
-.roast-curve { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.roast-curve { position: absolute; inset: 0; width: 100%; height: 100%; }
 .roast-curve polyline { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.roast-curve__temp { stroke: var(--color-line-strong); stroke-width: 2.5; }
-.roast-curve__ror { stroke: var(--color-roast-ror); stroke-width: 1.5; opacity: 0.45; }
-/* スマホはマスが低く文字に重なるので、温度の線だけにする */
-@media (width <= 48rem) { .roast-curve__ror { display: none; } }
+.roast-curve__temp { stroke: var(--color-ink); stroke-width: 5; }
+.roast-curve__ror { stroke: var(--color-roast-ror); stroke-width: 3; }
 </style>`,
     polyline(xs, settledRor, x, r, 'class="roast-curve__ror"'),
-    polyline(xs, series(log, "temp"), x, y, 'class="roast-curve__temp"'),
+    polyline(xs, temp, x, y, 'class="roast-curve__temp"'),
     `</svg>`,
   ].join("");
 }

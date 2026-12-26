@@ -93,18 +93,9 @@ const latestArticles = articles.slice(0, 4);
           <Cell
             col="7 / 13"
             row="2 / 4"
-            spread
             href={beanPath(roasting)}
             class="top-roast"
           >
-            {latestRoast && (
-              <Fragment
-                set:html={buildRoastCurveSvg(
-                  latestRoast.log,
-                  `${roasting.name} roast log`,
-                )}
-              />
-            )}
             <div>
               {roastedOn && (
                 <p class="grid-number top-roast__date">
@@ -115,6 +106,15 @@ const latestArticles = articles.slice(0, 4);
               {roastingMeta && <p class="top-roast__meta">{roastingMeta}</p>}
             </div>
             <FlavorWords notes={roastingNotes} max={3} />
+            {latestRoast && (
+              <div
+                class="top-roast__curve"
+                set:html={buildRoastCurveSvg(
+                  latestRoast.log,
+                  `${roasting.name} roast log`,
+                )}
+              />
+            )}
           </Cell>
         )
       }
@@ -216,11 +216,18 @@ const latestArticles = articles.slice(0, 4);
     border-bottom: 1px solid var(--color-rule);
   }
 
-  /* 焙煎のカーブは文字の後ろに敷く（SVG 側で z-index: -1） */
   .top-roast {
-    isolation: isolate;
+    gap: var(--spacing-lg);
     margin-top: -1px;
     padding-top: 0.625rem;
+  }
+
+  /* 焙煎のカーブは文字の下の残りを、マスの端まで使う */
+  .top-roast__curve {
+    position: relative;
+    flex: 1;
+    min-height: 9rem;
+    margin: 0 calc(var(--spacing-cell) * -1) calc(var(--spacing-cell) * -1);
   }
 
   .top-roast__date {
