@@ -19,6 +19,7 @@ import {
 import { fetchNoteRSS, type NoteArticle } from "../lib/note-rss";
 import { processLabel } from "../data/bean-meta";
 import { getRoastLogs } from "../lib/roast-logs";
+import { buildRoastCurveSvg } from "../lib/utils/roast-chart";
 import { beanRoasts } from "../lib/utils/bean-roasts";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
@@ -70,9 +71,34 @@ const latestArticles = articles.slice(0, 4);
   <Container size="frame">
     <Grid class="top-grid">
       <!-- 名前だけを大きく組む。説明の文は置かない（2026-12-26） -->
-      <Cell col="1 / 13" row="1 / 2" fit class="top-name">
+      <Cell
+        col={latestRoast ? "1 / 7" : "1 / 13"}
+        row="1 / 2"
+        fit
+        class="top-name"
+      >
         <h1 class="grid-giant top-name__word">takum1</h1>
       </Cell>
+
+      <!-- 直前の焙煎のカーブ。スマホでは名前の横に空きがないので出さない -->
+      {
+        latestRoast && (
+          <Cell
+            col="7 / 13"
+            row="1 / 2"
+            bleed
+            href={`/beans/logs/${latestRoast.batchId}`}
+            class="top-curve"
+          >
+            <Fragment
+              set:html={buildRoastCurveSvg(
+                latestRoast.log,
+                `${roasting?.name ?? ""} roast log`,
+              )}
+            />
+          </Cell>
+        )
+      }
 
       <!-- 豆。Writing と同じ形で、Beans の見出しの下に直前に焼いた豆が続く -->
       <Cell
@@ -168,9 +194,16 @@ const latestArticles = articles.slice(0, 4);
 
   /* マスの幅と高さの、先にいっぱいになるほうに字の大きさを合わせる */
   .top-name__word {
-    font-size: min(var(--text-giant), 100cqb / var(--text-giant--line-height));
+    font-size: min(37.5cqi, 100cqb / var(--text-giant--line-height));
     margin-left: -0.04em;
     margin-bottom: -0.02em;
+  }
+
+  /* --- 直前の焙煎のカーブ ------------------------------------------------ */
+
+  /* 矢印はカーブと重なるので出さない */
+  .top-curve::after {
+    content: none;
   }
 
   /* --- 直前に焼いた豆 ------------------------------------------------------- */
@@ -253,6 +286,10 @@ const latestArticles = articles.slice(0, 4);
   @media (width <= 48rem) {
     .top-grid {
       grid-template-rows: none;
+    }
+
+    .top-curve {
+      display: none;
     }
 
     .top-name {

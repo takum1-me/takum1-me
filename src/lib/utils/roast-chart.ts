@@ -248,6 +248,41 @@ export function buildRoastChartSvg(
 }
 
 /**
+ * 目盛りも枠も無い、線だけのグラフ（トップページ用）。
+ * position: relative のマスに端まで敷き、縦横比に合わせて伸び縮みする。
+ * 線の太さは変わらない。
+ */
+export function buildRoastCurveSvg(log: KlogLog, label: string): string {
+  const time = timeSeries(log);
+  const ror = series(log, "actual_ROR");
+  const metrics = computeMetrics(log);
+  const endSec = metrics.roastEndSec ?? time[time.length - 1] ?? 0;
+  const inRoast = time.filter((t) => t <= endSec).length;
+  const xs = time.slice(0, inRoast);
+
+  const x = linear(0, Math.max(endSec, 60), 0, WIDTH);
+  // 上端に線が張り付かないよう、最高温度の上に少しだけ余白を取る
+  const y = linear(0, (metrics.peakTemp ?? 240) * 1.12, HEIGHT, 0);
+  const settled = (ror ?? []).filter(
+    (v, i) => (xs[i] ?? 0) >= ROR_WINDOW_START && Number.isFinite(v),
+  );
+  const r = linear(0, Math.max(...settled, 10) * 1.12, HEIGHT, 0);
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="none" class="roast-curve" role="img" aria-label="${esc(label)}">`,
+    `<style>
+.roast-curve { position: absolute; inset: 0; width: 100%; height: 100%; }
+.roast-curve polyline { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.roast-curve__temp { stroke: var(--color-ink); stroke-width: 2.5; }
+.roast-curve__ror { stroke: var(--color-roast-ror); stroke-width: 1.5; }
+</style>`,
+    polyline(xs, ror, x, r, 'class="roast-curve__ror"'),
+    polyline(xs, series(log, "temp"), x, y, 'class="roast-curve__temp"'),
+    `</svg>`,
+  ].join("");
+}
+
+/**
  * 凡例。系列の色と線種をそのまま小さく再現する。
  * 目標カーブを持たないログ（LINK）では「目標」を出さない。
  */
