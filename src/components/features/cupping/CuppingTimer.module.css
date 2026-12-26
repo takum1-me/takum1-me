@@ -99,7 +99,7 @@
     color var(--transition);
 }
 
-/* 区切りを過ぎたマスはベタにする（ライトは銅色、ダークは白） */
+/* 区切りを過ぎたマスはベタにする（ライトは墨、ダークは生成り） */
 .mark--done {
   background: var(--color-accent);
 }

@@ -50,7 +50,7 @@ const INK_MUTED = "#63594f";
 const INK_FAINT = "#8a7f72";
 const LINE = "#e9e1d7";
 const SURFACE = "#ffffff";
-const ACCENT_STRONG = "#8b5e34";
+const ACCENT_STRONG = "#2a2521";
 const PAGE_BG = "#faf8f5";
 
 const SANS =

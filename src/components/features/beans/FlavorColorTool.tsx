@@ -801,9 +801,9 @@ const S: Record<string, React.CSSProperties> = {
     textAlign: "left",
   },
   beanItemActive: {
-    borderColor: "#8b5e34",
+    borderColor: "#2a2521",
     background: "#faf5ee",
-    color: "#8b5e34",
+    color: "#2a2521",
   },
   beanFlag: { fontSize: 13, lineHeight: 1 },
   cardActions: {
@@ -857,7 +857,7 @@ const S: Record<string, React.CSSProperties> = {
   target: {
     fontSize: 15,
     fontWeight: 600,
-    color: "#8b5e34",
+    color: "#2a2521",
     background: "#faf5ee",
     border: "1px solid #e8d9c4",
     borderRadius: 999,
@@ -958,8 +958,8 @@ const S: Record<string, React.CSSProperties> = {
     flexShrink: 0,
   },
   pickActive: {
-    background: "#8b5e34",
-    borderColor: "#8b5e34",
+    background: "#2a2521",
+    borderColor: "#2a2521",
     color: "#fff",
   },
   dot: { width: 18, height: 18, borderRadius: 999, flexShrink: 0 },
@@ -1053,7 +1053,7 @@ const S: Record<string, React.CSSProperties> = {
     padding: "0.5rem 0.9rem",
     border: "none",
     borderRadius: 8,
-    background: "#8b5e34",
+    background: "#2a2521",
     color: "#fff",
     fontWeight: 600,
     cursor: "pointer",
