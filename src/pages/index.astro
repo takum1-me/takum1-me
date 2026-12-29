@@ -75,7 +75,7 @@ const beanName = roasting
   : "";
 
 // --- 焙煎カーブ -----------------------------------------------------------
-// 画面の端から端まで通し、上を砂色、下を墨の面に分ける。
+// 線は引かない。上の砂色と下の墨の境目を、画面の端から端までカーブの形にする。
 // 縦の位置は CSS の --page-curve-top / --page-curve-height で決めるので、ここでは
 // 0（いちばん高い温度）〜1（いちばん低い温度）の割合だけを持つ
 
@@ -122,9 +122,6 @@ function smoothFall(points: RoastCurvePoint[]): RoastCurvePoint[] {
 }
 
 const round = (value: number) => Math.round(value * 1e4) / 1e4;
-const linePoints = curve
-  .map(({ x, y }) => `${round(x * 100)},${round(y * 100)}`)
-  .join(" ");
 const groundClip = `polygon(${curve
   .map(
     ({ x, y }) =>
@@ -195,18 +192,6 @@ const personalWorks = works
         )
       }
     </div>
-    {
-      roastCurve && (
-        <svg
-          class="top__curve"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <polyline points={linePoints} />
-        </svg>
-      )
-    }
 
     <div class="top__info tone-ground">
       <section class="top__me">
@@ -302,25 +287,8 @@ const personalWorks = works
     inset: 0;
   }
 
-  .top__ground,
-  .top__curve {
+  .top__ground {
     pointer-events: none;
-  }
-
-  .top__curve {
-    position: absolute;
-    inset: var(--page-curve-top) 0 auto;
-    width: 100%;
-    height: var(--page-curve-height);
-    overflow: visible;
-  }
-
-  .top__curve polyline {
-    fill: none;
-    stroke: var(--color-brick);
-    stroke-width: 7;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
   }
 
   .top__word {
@@ -463,10 +431,6 @@ const personalWorks = works
 
       min-height: 0;
       padding-top: calc(var(--page-curve-top) + var(--page-curve-height));
-    }
-
-    .top__curve polyline {
-      stroke-width: 5;
     }
 
     .top__bean {
