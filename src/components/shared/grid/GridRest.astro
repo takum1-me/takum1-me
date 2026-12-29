@@ -1,0 +1,29 @@
+---
+/**
+ * 中身が 1 画面に足りないページで、余った高さを受け持つ空のマス。
+ * <Container size="frame"> の最後に置く。上のマスを縦に引き伸ばさない。
+ * 余りが無いときは高さ 1px になり、上の罫線に重なって二重線を防ぐ。
+ */
+---
+
+<div class="grid-rest" aria-hidden="true"></div>
+
+<style>
+  .grid-rest {
+    position: relative;
+    flex: 1;
+    min-height: 1px;
+    margin-top: -1px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-top: 0;
+  }
+
+  .grid-rest::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(0px, 100% * 999, 1px);
+    background: var(--color-rule);
+  }
+</style>

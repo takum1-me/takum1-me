@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Container from "../components/shared/layout/Container.astro";
+import GridRest from "../components/shared/grid/GridRest.astro";
 import PageHeader from "../components/shared/page/PageHeader.astro";
 ---
 
@@ -11,5 +12,6 @@ import PageHeader from "../components/shared/page/PageHeader.astro";
       title="ページが見つかりません"
       links={[{ label: "Home", href: "/" }]}
     />
+    <GridRest />
   </Container>
 </Layout>

@@ -6,6 +6,7 @@
 import { getAllLabArticles, type LabArticle } from "../../lib/microcms/lab";
 import Layout from "../../layouts/Layout.astro";
 import Container from "../../components/shared/layout/Container.astro";
+import GridRest from "../../components/shared/grid/GridRest.astro";
 import PageHeader from "../../components/shared/page/PageHeader.astro";
 import Grid from "../../components/shared/grid/Grid.astro";
 import Cell from "../../components/shared/grid/Cell.astro";
@@ -26,16 +27,11 @@ const [featured, ...rest] = articles;
 
 <Layout title="Lab">
   <Container size="frame">
-    <PageHeader
-      word="Lab"
-      title="試したこと"
-      sideRows={1}
-      fill={rest.length === 0 ? 68 : undefined}
-    >
+    <PageHeader word="Lab" title="試したこと" sideCells={1}>
       {
         featured ? (
-          <Cell slot="side" col="9 / 13" spread href={`/lab/${featured.id}`}>
-            <div class="grid-tag">
+          <Cell slot="side" col="span 4" href={`/lab/${featured.id}`}>
+            <div class="grid-tag lab-meta">
               <span class="grid-number">
                 {(featured.category ?? []).map((tag) => `#${tag}`).join(" ")}
               </span>
@@ -43,10 +39,10 @@ const [featured, ...rest] = articles;
                 {formatDotDate(featured.publishedAt)}
               </time>
             </div>
-            <h2 class="grid-title-l">{featured.title}</h2>
+            <h2 class="grid-title-m">{featured.title}</h2>
           </Cell>
         ) : (
-          <Cell slot="side" col="9 / 13">
+          <Cell slot="side" col="span 4">
             <p class="lab-empty">
               {loadError
                 ? "記事を読み込めませんでした。"
@@ -59,10 +55,10 @@ const [featured, ...rest] = articles;
 
     {
       rest.length > 0 && (
-        <Grid>
+        <Grid class="lab-grid">
           {rest.map((article) => (
-            <Cell col="span 4" spread href={`/lab/${article.id}`}>
-              <div class="grid-tag">
+            <Cell col="span 4" href={`/lab/${article.id}`}>
+              <div class="grid-tag lab-meta">
                 <span class="grid-number">
                   {(article.category ?? []).map((tag) => `#${tag}`).join(" ")}
                 </span>
@@ -82,13 +78,22 @@ const [featured, ...rest] = articles;
         </Grid>
       )
     }
+    <GridRest />
   </Container>
 </Layout>
 
 <style>
+  .lab-meta {
+    margin-bottom: var(--spacing-sm);
+  }
+
   .lab-empty {
     color: var(--color-ink-muted);
     font-size: var(--text-lead);
+  }
+
+  .lab-grid {
+    grid-auto-rows: auto;
   }
 
   @media (width <= 48rem) {

@@ -45,9 +45,9 @@ const experiences = byGenre("experience").sort((a, b) =>
 
 <Layout title="About">
   <Container size="frame">
-    <PageHeader word="About" title="takum1 について" sideRows={2}>
+    <PageHeader word="About" title="takum1 について" sideCells={2}>
       <!-- 産地・品種 -->
-      <Cell col="9 / 13" slot="side">
+      <Cell col="span 4" slot="side">
         <h2 class="grid-heading">Origin</h2>
         <ul class="about-chips">
           {favoriteCoffees.map((item) => <li>{item.title}</li>)}
@@ -55,7 +55,7 @@ const experiences = byGenre("experience").sort((a, b) =>
       </Cell>
 
       <!-- 好きなフレーバー -->
-      <Cell col="9 / 13" slot="side">
+      <Cell col="span 4" slot="side">
         <h2 class="grid-heading">Flavor</h2>
         <FlavorWords notes={favoriteFlavors} class="about-flavors" />
       </Cell>

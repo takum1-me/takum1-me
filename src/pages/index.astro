@@ -1,8 +1,9 @@
 ---
 /**
  * トップページ（A-1 グリッド）。
- * 名前、直前に焼いた豆、書いたものだけを 1 画面に収める。
- * 写真・曲・つくったものは載せない（2026-12-25）。
+ * 書いたもの、直前に焼いた豆、つくったものを 1 画面に収める。
+ * 名前はヘッダーにあるので、大きくくり返さない（2026-12-30）。
+ * 写真・曲は載せない（2026-12-25）。
  */
 import Layout from "../layouts/Layout.astro";
 import { formatDotDate } from "../lib/utils/dot-date";
@@ -58,8 +59,8 @@ const roastingNotes = (roastingRoasts[0]?.notes ?? []).filter(
   (note) => note.kind === "flavor",
 );
 
-// 記事は画面が高いほど多く見せる
-const LIST_MAX = 7;
+// 左の列いっぱいに並べる。低い画面とスマホでは CSS で減らす
+const LIST_MAX = 10;
 const latestArticles = articles.slice(0, LIST_MAX);
 
 // 自分でつくったもの。このサイト自身は、いま見ているページなので出さない
@@ -72,17 +73,9 @@ const personalWorks = works
 <Layout title="takum1.me">
   <Container size="frame">
     <Grid class="top-grid">
-      <!-- 名前だけを大きく組む。説明の文は置かない（2026-12-26） -->
-      <Cell
-        col={roasting ? "1 / 7" : "1 / 13"}
-        row="1 / 2"
-        fit
-        class="top-name"
-      >
-        <h1 class="grid-giant top-name__word">takum1</h1>
-      </Cell>
+      <h1 class="sr-only">takum1</h1>
 
-      <!-- 直前に焼いた豆。名前と同じ高さの横長のマス -->
+      <!-- 直前に焼いた豆。右上の横長のマス -->
       {
         roasting && (
           <Cell
@@ -135,7 +128,7 @@ const personalWorks = works
       </Cell>
 
       <!-- 書いたもの -->
-      <Cell col="1 / 7" row="2 / 3">
+      <Cell col="1 / 7" row="1 / 3">
         <div class="grid-tag top-rule">
           <h2 class="grid-heading">Writing</h2>
           <a class="grid-label text-link" href="/blog">All</a>
@@ -167,28 +160,10 @@ const personalWorks = works
 <style>
   /* --- 1 画面に収める --------------------------------------------------- */
 
-  /* 上の段は名前と豆、下の段は Writing と Beans。
-     高さの余りは上の段が受け持つ */
+  /* 左は Writing、右は上に豆・下に Works。高さの余りは豆のマスが受け持つ */
   .top-grid {
     grid-template-rows: 1fr auto;
     grid-auto-rows: auto;
-  }
-
-  /* --- 名前 ------------------------------------------------------------- */
-
-  /* 字面の下端をマスの罫線に寄せる */
-  .top-name {
-    justify-content: flex-end;
-    min-height: 11rem;
-    padding-bottom: 0;
-    container-type: size;
-  }
-
-  /* マスの幅と高さの、先にいっぱいになるほうに字の大きさを合わせる */
-  .top-name__word {
-    font-size: min(37.5cqi, 100cqb / var(--text-giant--line-height));
-    margin-left: -0.04em;
-    margin-bottom: -0.02em;
   }
 
   /* --- 直前に焼いた豆 ------------------------------------------------------- */
@@ -225,7 +200,9 @@ const personalWorks = works
     list-style: none;
   }
 
-  .top-works li {
+  /* 行がマスの高さを等分し、下に空きを残さない */
+  .top-works li,
+  .top-list li {
     display: flex;
     flex: 1;
   }
@@ -238,12 +215,12 @@ const personalWorks = works
     display: flex;
     flex: 1;
     align-items: center;
-    padding-block: 0.125rem;
+    padding-block: 0.5rem;
   }
 
   /* 豆の名前と張り合わないよう、一段小さく組む */
   .top-work__title {
-    font-size: calc(var(--text-title-l) * 0.7);
+    font-size: var(--text-flavor);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -261,6 +238,9 @@ const personalWorks = works
   }
 
   .top-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -270,38 +250,22 @@ const personalWorks = works
     border-top: 1px solid var(--color-rule);
   }
 
-  /* 画面の高さに合わせて行数を増やし、上の段が縦に間延びしないようにする */
-  .top-list li:nth-child(n + 4) {
-    display: none;
-  }
-
-  @media (width <= 48rem) or (height >= 52.5rem) {
-    .top-list li:nth-child(4) {
-      display: list-item;
+  @media (width <= 48rem) {
+    .top-list li:nth-child(n + 6) {
+      display: none;
     }
   }
 
-  @media (width > 48rem) and (height >= 55.5rem) {
-    .top-list li:nth-child(5) {
-      display: list-item;
-    }
-  }
-
-  @media (width > 48rem) and (height >= 59rem) {
-    .top-list li:nth-child(6) {
-      display: list-item;
-    }
-  }
-
-  @media (width > 48rem) and (height >= 62rem) {
-    .top-list li:nth-child(7) {
-      display: list-item;
+  @media (width > 48rem) and (height < 50rem) {
+    .top-list li:nth-child(n + 8) {
+      display: none;
     }
   }
 
   .top-post {
     display: flex;
-    align-items: baseline;
+    flex: 1;
+    align-items: center;
     gap: var(--spacing-lg);
     padding-block: 0.625rem;
     transition: color var(--transition);
@@ -321,15 +285,6 @@ const personalWorks = works
       grid-template-rows: none;
     }
 
-    .top-name {
-      min-height: 0;
-      container-type: inline-size;
-    }
-
-    .top-name__word {
-      font-size: var(--text-giant);
-    }
-
     .top-roast {
       min-height: 14rem;
     }
@@ -340,6 +295,7 @@ const personalWorks = works
 
     .top-post {
       flex-direction: column;
+      align-items: flex-start;
       gap: var(--spacing-xs);
     }
   }

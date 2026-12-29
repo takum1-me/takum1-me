@@ -14,8 +14,6 @@ export interface Props {
   spread?: boolean;
   /** 余白なしで中身を端まで敷く（写真など） */
   bleed?: boolean;
-  /** マス幅に追従する文字（--text-giant）を使うときに付ける */
-  fit?: boolean;
   as?: "div" | "section" | "article" | "a" | "header" | "nav" | "figure";
   href?: string;
   target?: string;
@@ -29,7 +27,6 @@ const {
   sp = "span 2",
   spread = false,
   bleed = false,
-  fit = false,
   as,
   href,
   target,
@@ -48,7 +45,6 @@ const placement = `--cell-col: ${col}; --cell-row: ${row}; --cell-sp: ${sp};`;
     {
       "is-spread": spread,
       "is-bleed": bleed,
-      "is-fit": fit,
       "is-link": href,
       "is-external": href && target === "_blank",
     },
@@ -83,10 +79,6 @@ const placement = `--cell-col: ${col}; --cell-row: ${row}; --cell-sp: ${sp};`;
 
   .is-bleed {
     padding: 0;
-  }
-
-  .is-fit {
-    container-type: inline-size;
   }
 
   .is-link {

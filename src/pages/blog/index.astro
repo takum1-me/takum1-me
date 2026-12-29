@@ -40,32 +40,11 @@ try {
   console.error("Error fetching Note articles:", error);
   noteArticles = [];
 }
-
-// 最新の 1 本は見出しの横に出し、残りをページ送りの対象にする
-const [latest, ...rest] = noteArticles;
 ---
 
 <Layout title="Blog">
   <Container size="frame">
-    <PageHeader word="Blog" title="書いたもの" sideRows={latest ? 1 : 0}>
-      {
-        latest && (
-          <Cell
-            slot="side"
-            col="9 / 13"
-            spread
-            href={latest.link}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <div class="grid-tag">
-              <span class="grid-number">{formatDotDate(latest.pubDate)}</span>
-            </div>
-            <p class="grid-title-m blog-latest__title">{latest.title}</p>
-          </Cell>
-        )
-      }
-    </PageHeader>
+    <PageHeader word="Blog" title="書いたもの" />
 
     {
       noteArticles.length === 0 ? (
@@ -76,7 +55,7 @@ const [latest, ...rest] = noteArticles;
         </Grid>
       ) : (
         <Grid class="blog-grid">
-          {rest.map((article) => (
+          {noteArticles.map((article) => (
             <Cell
               col="span 3"
               href={article.link}
@@ -124,10 +103,6 @@ const [latest, ...rest] = noteArticles;
 <style>
   .blog-empty {
     color: var(--color-ink-muted);
-  }
-
-  .blog-latest__title {
-    line-height: 1.35;
   }
 
   /* マスは中身の高さに合わせる */

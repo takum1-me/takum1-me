@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Container from "../components/shared/layout/Container.astro";
+import GridRest from "../components/shared/grid/GridRest.astro";
 import PageHeader from "../components/shared/page/PageHeader.astro";
 import SectionHeading from "../components/shared/page/SectionHeading.astro";
 import Grid from "../components/shared/grid/Grid.astro";
@@ -45,6 +46,7 @@ const groups = [
     <PageHeader
       word="Works"
       title="つくったもの"
+      columns={4}
       links={[{ label: "GitHub", href: GITHUB_URL, external: true }]}
     />
 
@@ -79,6 +81,7 @@ const groups = [
         </Grid>
       ))
     }
+    <GridRest />
   </Container>
 
   {

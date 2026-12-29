@@ -8,7 +8,7 @@
   /* --- Typefaces ---------------------------------------------------------
      2026-11-19 確定（Figma「Pages — Final」）。文字は硬質なグロテスク
      （欧文 Schibsted Grotesk・和文 Zen Kaku Gothic New）で組み、EB Garamond は
-     ワードマークとページの巨大な英単語（.grid-giant）だけに残す。
+     ワードマークとページ名（PageHeader）だけに残す。
      嫌われたのは「細く小さい大文字のゴシック」なので、太さとサイズで補う：
      見出しは 600、本文は欧文 400／和文 500、15px 未満の文字は置かない。
      等幅はコードと計測値の表だけに使う。 */
@@ -40,12 +40,12 @@
   --text-display--letter-spacing: -0.03em;
 
   /* --- Grid type (2026-11 リデザイン「A-1 グリッド」) ----------------------
-     罫線で区切ったマスの中で使う大小の極端な組み合わせ。
-     giant はマス幅に追従させるため cqi 指定で、親に container-type が要る
-     （Cell.astro の `fit` を付けたマス）。 */
-  --text-giant: 33cqi;
-  --text-giant--line-height: 0.78;
-  --text-giant--letter-spacing: -0.05em;
+     罫線で区切ったマスの中で使う文字。 */
+
+  /* ページ名。巨大にせず、豆の名前などの見出しより一段だけ大きくする */
+  --text-page: clamp(2rem, 2.8vw, 2.5rem);
+  --text-page--line-height: 1.1;
+  --text-page--letter-spacing: -0.03em;
   --text-title-l: clamp(1.5rem, 2.2vw, 2rem);
   --text-title-l--line-height: 1.15;
   --text-title-l--letter-spacing: -0.03em;
@@ -412,7 +412,7 @@
 /* --- 罫線グリッドの文字（A-1）-------------------------------------------
    Cell の中身はページ側のマークアップなので、全ページ共通の型はここに置く。
    色はマスの地から継ぐので、ここでは色を持たせない。
-   書体は全てグロテスクで、Garamond は巨大な英単語（.grid-giant）だけ。 */
+   書体は全てグロテスクで、Garamond はワードマークとページ名だけ。 */
 @layer components {
   /* マスの見出し。英語の名詞 1 語（Writing / Gear / Spec …）で組む。
      和文の添え書き（「— 書いたもの」）は付けない */
@@ -437,14 +437,6 @@
 
   .grid-label--faint {
     color: var(--color-ink-faint);
-  }
-
-  .grid-giant {
-    font-family: var(--font-serif);
-    font-size: var(--text-giant);
-    font-weight: 400;
-    line-height: var(--text-giant--line-height);
-    letter-spacing: var(--text-giant--letter-spacing);
   }
 
   .grid-title-l,
