@@ -7,6 +7,7 @@ import {
   mergeRoastNotes,
   type BeanRoast,
 } from "../../../lib/utils/bean-roasts";
+import { flavorField, type FlavorField } from "../../../lib/utils/flavor-field";
 import { withoutCountry } from "../../../lib/utils/bean-name";
 import { posterWordEm } from "../../../lib/utils/poster-word";
 import {
@@ -107,6 +108,7 @@ function BeanModal({
 }) {
   const { bean } = view;
   const roasts = roastLabels(view);
+  const field = flavorField(flavorNotes(view));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -147,7 +149,22 @@ function BeanModal({
         </button>
 
         <div className={styles["modal-inner"]}>
-          <div className={styles["modal-head"]}>
+          <div
+            className={styles["modal-head"]}
+            style={
+              field
+                ? ({ "--color-ink": field.ink } as React.CSSProperties)
+                : undefined
+            }
+          >
+            {field && (
+              <div
+                className={`${styles.fields} ${styles["fields--modal"]}`}
+                aria-hidden="true"
+              >
+                <FlavorFields field={field} />
+              </div>
+            )}
             <h2 className={styles["modal-name"]}>{bean.name}</h2>
           </div>
 
@@ -204,19 +221,39 @@ function BeanModal({
   );
 }
 
+/** 味の色の面。味の数だけ縦に分け、名前と同じ順に左から並べる */
+function FlavorFields({ field }: { field: FlavorField }) {
+  return field.colors.map((color, i) => (
+    <span key={i} style={{ background: color }} />
+  ));
+}
+
+/** カードに出す味。焙煎度をまとめて 3 つまで。残りは豆を開くと見られる */
+const flavorNotes = (view: BeanView) =>
+  mergeRoastNotes(view.roasts)
+    .filter((n) => n.kind === "flavor")
+    .slice(0, 3);
+
 /** 帯の中の 1 件。国名は帯に大きく出ているので、名前からは外す */
 function BeanRow({
   view,
   country,
   onOpen,
+  onPoint,
 }: {
   view: BeanView;
   country: string;
   onOpen: () => void;
+  /** カーソルかフォーカスが乗った。y は帯の上端から行のまんなかまで */
+  onPoint: (y: number) => void;
 }) {
   const { bean } = view;
-  // 焙煎度をまとめて味を 3 つまで。焙煎度・質感・焙煎度ごとの味は豆を開くと見られる
-  const notes = mergeRoastNotes(view.roasts).filter((n) => n.kind === "flavor");
+  const point = (row: HTMLElement) => {
+    const band = row.closest("section");
+    if (!band) return;
+    const box = row.getBoundingClientRect();
+    onPoint(box.top + box.height / 2 - band.getBoundingClientRect().top);
+  };
   // リンクとして扱えるように <a>。通常クリックはモーダルを開き、
   // 修飾キー・中クリックはブラウザに任せて別タブで開けるようにする。
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -232,13 +269,20 @@ function BeanRow({
         className={`${styles.bean} link-row`}
         href={beanPath(bean)}
         onClick={onClick}
+        // 指で触る端末ではすぐ豆が開くので、色はそちらで見せる
+        onPointerEnter={(e) =>
+          e.pointerType !== "touch" && point(e.currentTarget)
+        }
+        onFocus={(e) =>
+          e.currentTarget.matches(":focus-visible") && point(e.currentTarget)
+        }
       >
         <h3 className={`${styles.name} link-title`}>
           <span className="sr-only">{country} </span>
           {withoutCountry(bean.name, country)}
         </h3>
         {!bean.isAvailable && <p>{SOLD_OUT}</p>}
-        <FlavorWords notes={notes} max={3} />
+        <FlavorWords notes={flavorNotes(view)} />
       </a>
     </li>
   );
@@ -249,6 +293,80 @@ const NO_COUNTRY = "Blend";
 
 /** 帯の地。フッターが墨なので、いちばん下の帯から上へ順に使う */
 const TONES = [styles["band--mid"], "tone-ground", "", "tone-ground"];
+
+/** 国ごとの帯。豆に乗ると、その行から上下へ味の色が開いて帯を満たす */
+function CountryBand({
+  label,
+  views,
+  tone,
+  onOpen,
+}: {
+  label: string;
+  views: BeanView[];
+  tone: string | undefined;
+  onOpen: (id: string) => void;
+}) {
+  const [pointed, setPointed] = useState<{ id: string; y: number } | null>(
+    null,
+  );
+  const fields = useMemo(
+    () => new Map(views.map((v) => [v.bean.id, flavorField(flavorNotes(v))])),
+    [views],
+  );
+  const field = pointed ? fields.get(pointed.id) : null;
+
+  return (
+    <section
+      className={`${styles.band} ${tone ?? ""}`}
+      style={
+        {
+          "--page-word-em": posterWordEm(label),
+          "--cell-rows": views.length,
+          ...(pointed && { "--cell-open-y": `${Math.round(pointed.y)}px` }),
+          // 面の上では、文字と国名をその面で読める色に替える
+          ...(field && {
+            "--color-ink": field.ink,
+            "--color-letter": field.ink,
+            color: field.ink,
+          }),
+        } as React.CSSProperties
+      }
+      onPointerLeave={() => setPointed(null)}
+      onBlur={() => setPointed(null)}
+    >
+      {views.map(({ bean }) => {
+        const own = fields.get(bean.id);
+        return (
+          own && (
+            <div
+              key={bean.id}
+              className={styles.fields}
+              data-open={(field && pointed?.id === bean.id) || undefined}
+              aria-hidden="true"
+            >
+              <FlavorFields field={own} />
+            </div>
+          )
+        );
+      })}
+      <h2 className="sr-only">{label}</h2>
+      <p className={`${styles.word} poster-word`} aria-hidden="true">
+        {label.toUpperCase()}
+      </p>
+      <ul className={styles.list}>
+        {views.map((view) => (
+          <BeanRow
+            key={view.bean.id}
+            view={view}
+            country={label}
+            onOpen={() => onOpen(view.bean.id)}
+            onPoint={(y) => setPointed({ id: view.bean.id, y })}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /** /beans/<id> で直接開いたときの URL に戻す（一覧は /beans） */
 const LIST_PATH = "/beans";
@@ -401,31 +519,13 @@ export default function BeansShowcase({
         <p className={styles.empty}>条件に合う豆はありません。</p>
       ) : (
         bands.map(([label, items], i) => (
-          <section
+          <CountryBand
             key={label}
-            className={`${styles.band} ${TONES[(bands.length - 1 - i) % TONES.length] ?? ""}`}
-            style={
-              {
-                "--page-word-em": posterWordEm(label),
-                "--cell-rows": items.length,
-              } as React.CSSProperties
-            }
-          >
-            <h2 className="sr-only">{label}</h2>
-            <p className={`${styles.word} poster-word`} aria-hidden="true">
-              {label.toUpperCase()}
-            </p>
-            <ul className={styles.list}>
-              {items.map((view) => (
-                <BeanRow
-                  key={view.bean.id}
-                  view={view}
-                  country={label}
-                  onOpen={() => open(view.bean.id)}
-                />
-              ))}
-            </ul>
-          </section>
+            label={label}
+            views={items}
+            tone={TONES[(bands.length - 1 - i) % TONES.length]}
+            onOpen={open}
+          />
         ))
       )}
 
