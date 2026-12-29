@@ -70,8 +70,8 @@
 }
 
 .band {
-  /* 低い画面では国名も縮めて、4 か国を 1 画面に収める */
-  --page-word-width: min(45vw, 52rem, 70svh);
+  /* いちばん長い国名の幅 */
+  --page-word-width: min(44vw, 52rem);
 
   position: relative;
   display: grid;
@@ -112,8 +112,7 @@
   background: var(--color-band);
 }
 
-/* 帯の底に立たせる。どの国名も、見えている左右の端を同じ位置にそろえる。
-   大きさの上限は字の高さでなく幅で決める（短い国名だけ狭くならないように） */
+/* 帯の底に立たせる。文字サイズはどの国も同じで、見えている左端を画面の端にそろえる */
 .word {
   align-self: end;
   margin-left: calc(var(--page-pad) * -1 - var(--page-word-left, 0) * 1em);
@@ -146,7 +145,7 @@
 
 /* 名前が主役。味はこれより小さく組む */
 .name {
-  font-size: clamp(1.2rem, 1.55vw, 1.5rem);
+  font-size: clamp(1.2rem, 1.5vw, 1.45rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;

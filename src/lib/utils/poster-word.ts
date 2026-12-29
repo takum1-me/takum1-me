@@ -60,7 +60,7 @@ function kerning(letter: string, next: string | undefined): number {
 
 /**
  * 1 行に組んだときの、左端の字の頭から右端の字の終わりまで。
- * 国名を縦に並べて左右の端をそろえるときに使う。
+ * 国名を縦に並べて端をそろえるときに使う。
  */
 export function posterWordInk(word: string): {
   /** 見えている幅（em） */
