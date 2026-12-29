@@ -67,11 +67,8 @@ const beanFilters = [...beanCounts.entries()]
       word="Logs"
       title="焙煎ログ"
       lead="いろいろな焙煎機で焼いたときの、温度と RoR の記録です。"
-    >
-      <p slot="aside">
-        <a href="/beans">← Beans</a>
-      </p>
-    </PageHeader>
+      links={[{ label: "Beans", href: "/beans", back: true }]}
+    />
 
     <Grid class="logs-grid">
       {

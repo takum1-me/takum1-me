@@ -44,7 +44,9 @@
 .site-header__nav {
   display: flex;
 
-  /* ブランドから離して、右端の操作ボタンの隣に寄せる */
+  /* 5 項目を同じ幅で並べ、右端の操作ボタンの隣に寄せる。広い画面では
+     左端の罫線が、下のグリッドの中央の罫線とそろう */
+  width: max(26.25rem, 50% - 2 * var(--header-height));
   margin-left: auto;
 }
 
@@ -75,7 +77,6 @@
 .header-link {
   display: flex;
   align-items: center;
-  padding-inline: clamp(1rem, 1.6vw, 1.5rem);
   border-left: 1px solid var(--color-rule);
   color: var(--color-ink);
   font-size: var(--text-small);
@@ -95,6 +96,11 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.35em;
+}
+
+.site-header__nav .header-link {
+  flex: 1 1 0;
+  justify-content: center;
 }
 
 /* --- メニューボタン（スマホ）------------------------------------------- */
