@@ -174,12 +174,9 @@ function BeanModal({
           <div className={styles["modal-head"]}>
             <div className={styles["modal-head-main"]}>
               <span className={`${styles.label} ${styles.genre}`}>
-                {[
-                  view.countries.map((c) => c.label).join(" · "),
-                  ...view.genres,
-                ]
+                {[...view.countries.map((c) => c.label), ...view.genres]
                   .filter(Boolean)
-                  .join(" / ")}
+                  .join(" · ")}
               </span>
               <h2 className={styles["modal-name"]}>{bean.name}</h2>
             </div>
@@ -255,7 +252,7 @@ function BeanModal({
 
 function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
   const { bean } = view;
-  const meta = [...view.processes, roastLabels(view).join(" / ")]
+  const meta = [...view.processes, ...roastLabels(view)]
     .filter(Boolean)
     .join(" · ");
 
@@ -282,7 +279,7 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
         <div className={styles.heading}>
           {view.countries.length > 0 && (
             <span className={`${styles.country} ${styles.label}`}>
-              {view.countries.map((c) => c.label).join(" / ")}
+              {view.countries.map((c) => c.label).join(" · ")}
             </span>
           )}
           <h3 className={styles.name}>{bean.name}</h3>

@@ -60,7 +60,7 @@ const roastingNotes = roastingRoasts[0]?.notes ?? [];
 const roastingMeta = roasting
   ? [
       ...toArray(roasting.process).map(processLabel),
-      roastingRoasts.flatMap((r) => r.label ?? []).join(" / "),
+      ...roastingRoasts.flatMap((r) => r.label ?? []),
     ]
       .filter(Boolean)
       .join(" · ")
