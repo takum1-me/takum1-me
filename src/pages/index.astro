@@ -53,10 +53,10 @@ const roasting =
   sortBeansForDisplay(beans)[0];
 const roastedOn = formatDotDate(latestRoast?.roastedAt);
 const roastingRoasts = roasting ? beanRoasts(roasting) : [];
-// トップは 1 マスなので、味はいちばん浅い焙煎度のものだけ出す
-const roastingNotes = roastingRoasts[0]?.notes ?? [];
-// 精製は豆の名前に入っているので、名前の下には焙煎度だけを出す
-const roastingLevel = roastingRoasts.flatMap((r) => r.label ?? []).join(" · ");
+// トップは 1 マスなので、いちばん浅い焙煎度の味だけを出す
+const roastingNotes = (roastingRoasts[0]?.notes ?? []).filter(
+  (note) => note.kind === "flavor",
+);
 
 // 記事は画面が高いほど多く見せる
 const LIST_MAX = 7;
@@ -93,13 +93,10 @@ const personalWorks = works
             class="top-roast"
           >
             <div>
+              <h2 class="grid-title-l">{roasting.name}</h2>
               {roastedOn && (
-                <p class="grid-number top-roast__date">
-                  Latest roast {roastedOn}
-                </p>
+                <p class="grid-title-l top-roast__date">Roasted {roastedOn}</p>
               )}
-              <p class="grid-title-l">{roasting.name}</p>
-              {roastingLevel && <p class="top-roast__level">{roastingLevel}</p>}
             </div>
             <FlavorWords notes={roastingNotes} max={3} />
             {latestRoast && (
@@ -198,16 +195,6 @@ const personalWorks = works
 
   /* --- 直前に焼いた豆 ------------------------------------------------------- */
 
-  /* 焙煎度は豆の名前の下として、半分強の大きさ・薄い墨で続ける */
-  .top-roast__level {
-    margin-top: var(--spacing-sm);
-    color: var(--color-ink-faint);
-    font-size: calc(var(--text-title-l) * 0.58);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-
   .top-roast {
     isolation: isolate;
     gap: var(--spacing-lg);
@@ -220,8 +207,9 @@ const personalWorks = works
     z-index: -1;
   }
 
+  /* 焙煎日は名前と同じ大きさで続け、墨の濃さだけで分ける */
   .top-roast__date {
-    margin-bottom: var(--spacing-xs);
+    color: var(--color-ink-muted);
   }
 
   /* --- つくったもの ------------------------------------------------------- */

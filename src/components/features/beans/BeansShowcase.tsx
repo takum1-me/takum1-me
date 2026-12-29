@@ -14,7 +14,7 @@ import {
   genreLabel,
   varietyLabel,
 } from "../../../data/bean-meta";
-import { logNumber, mmss } from "../../../lib/utils/klog";
+import { logNumber } from "../../../lib/utils/klog";
 import type { BeanRoastLogLink } from "../../../lib/roast-logs";
 import styles from "./BeansShowcase.module.css";
 
@@ -32,7 +32,7 @@ function formatLogDate(iso: string | undefined): string {
 /**
  * 味の名前を 1 語ずつ色で組む（global.css の .flavor-words）。
  * 色の帯やドットの代わりに、名前そのものに色を入れる。質感・酸の印象の語
- * （kind = "texture"）は色を付けず、味の下に薄い墨で添える。
+ * （kind = "texture"）は同じ大きさのまま、色を付けずに続ける。
  * Astro 側の FlavorWords.astro と同じ組み方。
  */
 function FlavorWords({
@@ -50,24 +50,20 @@ function FlavorWords({
   if (flavors.length === 0 && textures.length === 0) return null;
   return (
     <div className={`flavor-notes${className ? ` ${className}` : ""}`}>
-      {flavors.length > 0 && (
-        <p className="flavor-words">
-          {flavors.map((n, i) => (
-            <span
-              key={`${n.label}-${i}`}
-              className="flavor-words__word"
-              style={flavorWordColors(n.colors) as React.CSSProperties}
-            >
-              {n.label}
-            </span>
-          ))}
-        </p>
-      )}
-      {textures.length > 0 && (
-        <p className="flavor-textures">
-          {textures.map((n) => n.label).join(" · ")}
-        </p>
-      )}
+      <p className="flavor-words">
+        {flavors.map((n, i) => (
+          <span
+            key={`${n.label}-${i}`}
+            className="flavor-words__word"
+            style={flavorWordColors(n.colors) as React.CSSProperties}
+          >
+            {n.label}
+          </span>
+        ))}
+        {textures.map((n) => (
+          <span key={n.label}>{n.label}</span>
+        ))}
+      </p>
     </div>
   );
 }
@@ -101,27 +97,18 @@ function toView(bean: Bean): BeanView {
 const roastLabels = (view: BeanView) =>
   view.roasts.flatMap((r) => r.label ?? []);
 
-/** 豆の名前にもう入っている語を落とす。同じことを 2 度書かないため */
-const notInName = (bean: Bean, labels: string[]) =>
-  labels.filter(
-    (label) => !bean.name.toLowerCase().includes(label.toLowerCase()),
-  );
-
-/** 味を焙煎度ごとに並べる。焙煎度が 1 つの豆では見出しを付けずに味だけ出す */
-function RoastFlavors({ roasts }: { roasts: BeanRoast[] }) {
-  if (roasts.length === 1) return <FlavorWords notes={roasts[0].notes} />;
-  return (
-    <div className={styles.roasts}>
-      {roasts.map((roast) => (
-        <div key={roast.label}>
-          <span className={`${styles.label} ${styles["roast-label"]}`}>
-            {roast.label}
-          </span>
-          <FlavorWords notes={roast.notes} />
-        </div>
-      ))}
-    </div>
-  );
+/** 味のマス。焙煎度を分けた豆では、焙煎度の名前をそのまま見出しにする */
+function FlavorBlocks({ roasts }: { roasts: BeanRoast[] }) {
+  return roasts
+    .filter((roast) => roast.notes.length > 0)
+    .map((roast) => (
+      <section key={roast.label ?? "flavor"} className={styles.block}>
+        <h3 className={`${styles["block-title"]} grid-heading`}>
+          {roasts.length > 1 ? roast.label : "Flavor"}
+        </h3>
+        <FlavorWords notes={roast.notes} />
+      </section>
+    ));
 }
 
 function BeanModal({
@@ -146,7 +133,7 @@ function BeanModal({
     };
   }, [onClose]);
 
-  // 下部スペックは 産地 → 品種 → 精製 → 焙煎度 の 4 つ（genre はヘッダー右上へ）
+  // 産地 → 品種 → 精製 → 焙煎度 → 種類
   const specs: { label: string; value: string }[] = [];
   if (view.countries.length)
     specs.push({
@@ -158,6 +145,8 @@ function BeanModal({
   if (view.processes.length)
     specs.push({ label: "Process", value: view.processes.join(", ") });
   if (roasts.length) specs.push({ label: "Roast", value: roasts.join(", ") });
+  if (view.genres.length)
+    specs.push({ label: "Type", value: view.genres.join(", ") });
 
   return (
     <div
@@ -178,32 +167,14 @@ function BeanModal({
 
         <div className={styles["modal-inner"]}>
           <div className={styles["modal-head"]}>
-            <div className={styles["modal-head-main"]}>
-              <span className={`${styles.label} ${styles.genre}`}>
-                {[
-                  ...notInName(
-                    bean,
-                    view.countries.map((c) => c.label),
-                  ),
-                  ...view.genres,
-                ].join(" · ")}
-              </span>
-              <h2 className={styles["modal-name"]}>{bean.name}</h2>
-            </div>
+            <h2 className={styles["modal-name"]}>{bean.name}</h2>
           </div>
 
           {bean.expalanation && (
             <p className={styles.explanation}>{bean.expalanation}</p>
           )}
 
-          {view.roasts.some((r) => r.notes.length > 0) && (
-            <section className={styles.block}>
-              <h3 className={`${styles["block-title"]} grid-heading`}>
-                Flavor
-              </h3>
-              <RoastFlavors roasts={view.roasts} />
-            </section>
-          )}
+          <FlavorBlocks roasts={view.roasts} />
 
           {specs.length > 0 && (
             <section className={styles.block}>
@@ -231,16 +202,8 @@ function BeanModal({
                       className={styles["log-link"]}
                       href={`/beans/logs/${log.batchId}`}
                     >
-                      <span className={styles["log-date"]}>
-                        {formatLogDate(log.roastedAt)}
-                      </span>
-                      <span className={styles["log-meta"]}>
-                        {"1st crack "}
-                        {mmss(log.firstCrackSec)}
-                        {" · Dev. Time "}
-                        {mmss(log.developmentSec)}
-                        {` · ${logNumber(log.batchId)}`}
-                      </span>
+                      <span>{formatLogDate(log.roastedAt)}</span>
+                      <span>{logNumber(log.batchId)}</span>
                     </a>
                   </li>
                 ))}
@@ -262,13 +225,6 @@ function BeanModal({
 
 function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
   const { bean } = view;
-  // 名前の上には、名前から分からない産地・精製だけを出す
-  const source = notInName(bean, [
-    ...view.countries.map((c) => c.label),
-    ...view.processes,
-  ]).join(" · ");
-  const roast = roastLabels(view).join(" · ");
-
   // リンクとして扱えるように <a>。通常クリックはモーダルを開き、
   // 修飾キー・中クリックはブラウザに任せて別タブで開けるようにする。
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -285,24 +241,19 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
       onClick={onClick}
     >
       <div className={styles.body}>
-        {!bean.isAvailable && (
-          <span className={`${styles.status} ${styles.label}`}>{SOLD_OUT}</span>
-        )}
-
         <div className={styles.heading}>
-          {source && (
-            <span className={`${styles.source} ${styles.label}`}>{source}</span>
-          )}
           <h3 className={styles.name}>{bean.name}</h3>
-          {roast && (
-            <span className={`${styles.roast} ${styles.label}`}>{roast}</span>
+          {!bean.isAvailable && (
+            <p className={`${styles.name} ${styles.status}`}>{SOLD_OUT}</p>
           )}
         </div>
 
         {/* カードでは焙煎度をまとめて味を 3 つまで。豆によって高さが変わらない
-            ようにするため。焙煎度ごとの味は豆を開くと全部見られる */}
+            ようにするため。焙煎度・質感・焙煎度ごとの味は豆を開くと見られる */}
         <FlavorWords
-          notes={mergeRoastNotes(view.roasts)}
+          notes={mergeRoastNotes(view.roasts).filter(
+            (n) => n.kind === "flavor",
+          )}
           max={3}
           className={styles.flavors}
         />

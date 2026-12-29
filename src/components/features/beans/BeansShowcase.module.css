@@ -79,7 +79,6 @@
 
 /* 在庫切れの豆にだけ出す。札やベタにはせず、文字だけで示す */
 .status {
-  padding-right: var(--spacing-xl);
   color: var(--color-ink-faint);
 }
 
@@ -94,27 +93,11 @@
   padding-right: var(--spacing-xl);
 }
 
-.source,
-.roast {
-  color: var(--color-ink-faint);
-}
-
 /* 味の名前はカードの下に寄せる */
 .flavors {
   --text-flavor: clamp(1.75rem, 2.4vw, 2.25rem);
 
   margin-top: auto;
-}
-
-/* 焙煎度ごとに味を分けて並べる */
-.roasts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
-.roast-label {
-  color: var(--color-ink-faint);
 }
 
 .name {
@@ -194,12 +177,6 @@
   border-bottom: 1px solid var(--color-rule);
 }
 
-.modal-head-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
 .modal-name {
   font-size: var(--text-title-l);
   font-weight: 600;
@@ -207,16 +184,11 @@
   letter-spacing: var(--text-title-l--letter-spacing);
 }
 
-.genre {
-  color: var(--color-ink-faint);
-}
-
 .explanation {
   padding: var(--spacing-cell);
   border-bottom: 1px solid var(--color-rule);
-  color: var(--color-ink-muted);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
 }
 
 .block {
@@ -242,8 +214,8 @@
 
 .spec-label {
   flex: 0 0 5rem;
-  color: var(--color-ink-faint);
-  font-size: var(--text-label);
+  color: var(--color-ink-muted);
+  font-size: var(--text-lead);
 }
 
 .spec-value {
@@ -264,20 +236,12 @@
   gap: var(--spacing-xs) var(--spacing-md);
   padding-block: var(--spacing-sm);
   border-top: 1px solid var(--color-rule);
+  font-size: var(--text-lead);
   transition: color var(--transition);
 }
 
 .log-link:hover {
   color: var(--color-accent-strong);
-}
-
-.log-date {
-  font-size: var(--text-lead);
-}
-
-.log-meta {
-  color: var(--color-ink-faint);
-  font-size: var(--text-small);
 }
 
 .modal-foot {
@@ -286,7 +250,7 @@
   gap: var(--spacing-sm);
   padding: var(--spacing-md) var(--spacing-cell);
   color: var(--color-ink-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-lead);
 }
 
 .status-dot {
