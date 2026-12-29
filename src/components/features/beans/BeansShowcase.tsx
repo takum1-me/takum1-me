@@ -9,7 +9,7 @@ import {
 } from "../../../lib/utils/bean-roasts";
 import { flavorField, type FlavorField } from "../../../lib/utils/flavor-field";
 import { withoutCountry } from "../../../lib/utils/bean-name";
-import { posterWordEm } from "../../../lib/utils/poster-word";
+import { posterWordInk } from "../../../lib/utils/poster-word";
 import {
   countryLabel,
   processLabel,
@@ -320,8 +320,7 @@ function CountryBand({
       className={`${styles.band} ${tone ?? ""}`}
       style={
         {
-          "--page-word-em": posterWordEm(label),
-          "--cell-rows": views.length,
+          "--page-word-left": posterWordInk(label).left,
           ...(pointed && { "--cell-open-y": `${Math.round(pointed.y)}px` }),
           // 面の上では、文字と国名をその面で読める色に替える
           ...(field && {
@@ -417,6 +416,12 @@ export default function BeansShowcase({
         ...new Set(views.flatMap((v) => v.countries.map((c) => c.label))),
       ].sort(),
     [views],
+  );
+  // 国名はどの国も同じ文字サイズ。いちばん長い国名の幅から決めておき、
+  // 絞り込んでも大きさが変わらないようにする
+  const longestWord = useMemo(
+    () => Math.max(...countries.map((label) => posterWordInk(label).em), 3),
+    [countries],
   );
   // 全部在庫ありの間は絞り込んでも変わらないので、在庫のボタンは出さない
   const hasSoldOut = views.some((v) => !v.bean.isAvailable);
@@ -518,15 +523,20 @@ export default function BeansShowcase({
       {filtered.length === 0 ? (
         <p className={styles.empty}>条件に合う豆はありません。</p>
       ) : (
-        bands.map(([label, items], i) => (
-          <CountryBand
-            key={label}
-            label={label}
-            views={items}
-            tone={TONES[(bands.length - 1 - i) % TONES.length]}
-            onOpen={open}
-          />
-        ))
+        <div
+          className={styles.bands}
+          style={{ "--page-word-em": longestWord } as React.CSSProperties}
+        >
+          {bands.map(([label, items], i) => (
+            <CountryBand
+              key={label}
+              label={label}
+              views={items}
+              tone={TONES[(bands.length - 1 - i) % TONES.length]}
+              onOpen={open}
+            />
+          ))}
+        </div>
       )}
 
       {openView && (
