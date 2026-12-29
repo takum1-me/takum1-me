@@ -63,15 +63,16 @@ export function toArray<T>(value: MaybeArray<T> | undefined | null): T[] {
 }
 
 /**
- * 一覧の並び順（在庫あり → ジャンル → 名前）。/beans と /beans/[id] で同じ順に並べたいので
+ * 一覧の並び順（在庫あり → 国 → 名前。国が未入力の豆は最後）。/beans と /beans/[id] で同じ順に並べたいので
  * ここに置く。元配列は変更しない。
  */
 export function sortBeansForDisplay(beans: Bean[]): Bean[] {
-  const firstGenre = (b: Bean) => toArray(b.genre)[0] ?? "";
+  const firstCountry = (b: Bean) => toArray(b.country)[0] ?? "\uffff";
   return [...beans].sort((a, b) => {
     if (a.isAvailable !== b.isAvailable) return a.isAvailable ? -1 : 1;
-    const g = firstGenre(a).localeCompare(firstGenre(b));
-    if (g !== 0) return g;
+    const ca = firstCountry(a);
+    const cb = firstCountry(b);
+    if (ca !== cb) return ca < cb ? -1 : 1;
     return a.name.localeCompare(b.name);
   });
 }

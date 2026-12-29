@@ -64,7 +64,7 @@ const tagCounts = [
             class="lab-featured"
           >
             <div class="grid-tag">
-              <span class="grid-label">
+              <span class="grid-number">
                 {(featured.category ?? []).map((tag) => `#${tag}`).join(" ")}
               </span>
               <time class="grid-number" datetime={featured.publishedAt}>
@@ -81,10 +81,9 @@ const tagCounts = [
           <Cell col="9 / 13">
             <h2 class="grid-heading">Tags</h2>
             <ul class="lab-tags">
-              {tagCounts.map(([tag, count]) => (
+              {tagCounts.map(([tag]) => (
                 <li class="lab-tags__row">
                   <span class="lab-tags__name">#{tag}</span>
-                  <span class="grid-number lab-tags__count">{count}</span>
                 </li>
               ))}
             </ul>
@@ -96,7 +95,7 @@ const tagCounts = [
         rest.map((article) => (
           <Cell col="span 6" spread href={`/lab/${article.id}`}>
             <div class="grid-tag">
-              <span class="grid-label grid-label--faint">
+              <span class="grid-number">
                 {(article.category ?? []).map((tag) => `#${tag}`).join(" ")}
               </span>
               <time class="grid-number" datetime={article.publishedAt}>
@@ -143,11 +142,7 @@ const tagCounts = [
   }
 
   .lab-tags__name {
-    font-size: var(--text-small);
+    font-size: var(--text-entry);
     font-weight: 600;
-  }
-
-  .lab-tags__count {
-    color: var(--color-ink-faint);
   }
 </style>

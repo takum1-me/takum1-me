@@ -94,9 +94,7 @@ const personalWorks = works
           >
             <div>
               <h2 class="grid-title-l">{roasting.name}</h2>
-              {roastedOn && (
-                <p class="grid-title-l top-roast__date">Roasted {roastedOn}</p>
-              )}
+              {roastedOn && <p class="top-roast__date">Roasted {roastedOn}</p>}
             </div>
             <FlavorWords notes={roastingNotes} max={3} />
             {latestRoast && (
@@ -207,9 +205,13 @@ const personalWorks = works
     z-index: -1;
   }
 
-  /* 焙煎日は名前と同じ大きさで続け、墨の濃さだけで分ける */
+  /* 名前が主役。焙煎日は味と同じ大きさにそろえる */
   .top-roast__date {
-    color: var(--color-ink-muted);
+    margin-top: var(--spacing-sm);
+    font-size: var(--text-flavor);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
   }
 
   /* --- つくったもの ------------------------------------------------------- */

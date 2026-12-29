@@ -71,9 +71,10 @@
   --text-label--letter-spacing: 0;
   --text-label--font-weight: 500;
 
-  /* 豆のフレーバー名。1 語ずつ色のグラデーションで組む（.flavor-words） */
-  --text-flavor: clamp(2rem, 3vw, 2.75rem);
-  --text-flavor--line-height: 1.05;
+  /* 豆のフレーバー名。1 語ずつ色のグラデーションで組む（.flavor-words）。
+     豆の名前が主役なので、名前よりはっきり小さくする */
+  --text-flavor: clamp(1.25rem, 1.7vw, 1.5rem);
+  --text-flavor--line-height: 1.25;
   --text-flavor--letter-spacing: -0.025em;
 
   /* --- Colour ------------------------------------------------------------

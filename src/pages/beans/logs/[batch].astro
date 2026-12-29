@@ -125,7 +125,11 @@ const description = [
       <Cell col="1 / 13">
         <div class="batch-header__row">
           <h1 class="grid-title-m">{heading}</h1>
-          {roastedAt && <p class="batch-header__date">{roastedAt}</p>}
+          {
+            roastedAt && (
+              <p class="grid-title-m batch-header__date">{roastedAt}</p>
+            )
+          }
           <nav class="batch-header__links" aria-label="関連ページ">
             {bean && <a href={`/beans/${bean.id}`}>Bean</a>}
             <a href="/beans/logs">Roast logs</a>
@@ -184,6 +188,7 @@ const description = [
     display: flex;
     gap: var(--spacing-md);
     margin-left: auto;
+    font-size: var(--text-lead);
   }
 
   @media (width <= 48rem) {
@@ -238,7 +243,7 @@ const description = [
 
   .row dt {
     color: var(--color-ink-muted);
-    font-size: var(--text-small);
+    font-size: var(--text-lead);
   }
 
   .row dd {

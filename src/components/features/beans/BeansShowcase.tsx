@@ -262,8 +262,6 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
   );
 }
 
-type Filter = "all" | "available";
-
 /** /beans/<id> で直接開いたときの URL に戻す（一覧は /beans） */
 const LIST_PATH = "/beans";
 
@@ -278,7 +276,9 @@ export default function BeansShowcase({
   /** 豆 ID → その豆の焙煎ログ（新しい順）。モーダルからバッチへ辿らせる */
   roastLogs?: Record<string, BeanRoastLogLink[]>;
 }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  /** 絞り込む国。null なら全部 */
+  const [country, setCountry] = useState<string | null>(null);
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [openId, setOpenId] = useState<string | null>(initialBeanId);
 
   const views = useMemo(() => beans.map(toView), [beans]);
@@ -305,10 +305,24 @@ export default function BeansShowcase({
       window.history.pushState({ beanId: id }, "", path);
   }, []);
 
+  const countries = useMemo(
+    () =>
+      [
+        ...new Set(views.flatMap((v) => v.countries.map((c) => c.label))),
+      ].sort(),
+    [views],
+  );
+  // 全部在庫ありの間は絞り込んでも変わらないので、在庫のボタンは出さない
+  const hasSoldOut = views.some((v) => !v.bean.isAvailable);
+
   const filtered = useMemo(
     () =>
-      filter === "available" ? views.filter((v) => v.bean.isAvailable) : views,
-    [views, filter],
+      views.filter(
+        (v) =>
+          (!country || v.countries.some((c) => c.label === country)) &&
+          (!inStockOnly || v.bean.isAvailable),
+      ),
+    [views, country, inStockOnly],
   );
 
   const openView = useMemo(
@@ -330,40 +344,52 @@ export default function BeansShowcase({
     );
   }
 
-  const availableCount = views.filter((v) => v.bean.isAvailable).length;
   // 3 列の最終行が欠けたとき、罫線の地色がのぞかないよう埋め草のマスで塞ぐ
   const fillerCount = (3 - (filtered.length % 3)) % 3;
 
   return (
     <div className={styles.wrapper}>
-      {/* 全部在庫ありの間は絞り込んでも変わらないので出さない */}
-      {availableCount < views.length && (
-        <div className={`${styles.cell} ${styles.filters}`}>
-          <h2 className="grid-heading">Filter</h2>
-          <div className={styles["filter-buttons"]}>
+      {(countries.length > 1 || hasSoldOut) && (
+        <div
+          className={`${styles.cell} ${styles.filters}`}
+          role="group"
+          aria-label="国で絞り込む"
+        >
+          <button
+            className={styles.filter}
+            aria-pressed={country === null}
+            onClick={() => setCountry(null)}
+            type="button"
+          >
+            All
+          </button>
+          {countries.map((label) => (
             <button
-              className="box-button"
-              aria-pressed={filter === "all"}
-              onClick={() => setFilter("all")}
+              key={label}
+              className={styles.filter}
+              aria-pressed={country === label}
+              onClick={() => setCountry(country === label ? null : label)}
               type="button"
             >
-              All ({views.length})
+              {label}
             </button>
+          ))}
+          {hasSoldOut && (
             <button
-              className="box-button"
-              aria-pressed={filter === "available"}
-              onClick={() => setFilter("available")}
+              className={`${styles.filter} ${styles["filter--stock"]}`}
+              aria-pressed={inStockOnly}
+              onClick={() => setInStockOnly(!inStockOnly)}
               type="button"
             >
-              In stock ({availableCount})
+              In stock
             </button>
-          </div>
+          )}
         </div>
       )}
 
       {filtered.length === 0 ? (
         <p className={`${styles.cell} ${styles.empty}`}>
-          いま在庫のある豆はありません。
+          条件に合う豆はありません。
         </p>
       ) : (
         <>

@@ -47,11 +47,11 @@ const content = article.content.replace(
   <Container size="frame" as="article">
     <Grid class="article-grid">
       <Cell col="1 / 4" href="/lab" class="article-back is-back">
-        <span class="grid-label">Lab</span>
+        <span class="grid-number">Lab</span>
       </Cell>
       <Cell col="4 / 13">
         <div class="grid-tag">
-          <span class="grid-label grid-label--faint">
+          <span class="grid-number">
             {(article.category ?? []).map((tag) => `#${tag}`).join(" ")}
           </span>
           <time class="grid-number" datetime={article.publishedAt}>
@@ -77,12 +77,9 @@ const content = article.content.replace(
             <nav class="article-toc__inner" aria-label="目次">
               <h2 class="grid-heading">Contents</h2>
               <ol class="article-toc__list">
-                {toc.map((item, i) => (
+                {toc.map((item) => (
                   <li>
                     <a class="link-row" href={`#${item.id}`}>
-                      <span class="grid-number article-toc__no">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
                       <span>{item.text}</span>
                     </a>
                   </li>
@@ -98,7 +95,7 @@ const content = article.content.replace(
       </Cell>
 
       <Cell col="1 / 13" href="/lab" class="article-back is-back">
-        <span class="grid-label">Back to Lab</span>
+        <span class="grid-number">Back to Lab</span>
       </Cell>
     </Grid>
   </Container>
@@ -144,19 +141,13 @@ const content = article.content.replace(
     gap: var(--spacing-md);
     padding-block: var(--spacing-sm);
     border-top: 1px solid var(--color-line-strong);
-    font-size: var(--text-small);
+    font-size: var(--text-body);
     line-height: 1.5;
     transition: color var(--transition);
   }
 
   .article-toc__list a:hover {
     color: var(--color-accent-strong);
-  }
-
-  .article-toc__no {
-    flex: none;
-    color: var(--color-ink-faint);
-    font-size: var(--text-small);
   }
 
   .article-body {
