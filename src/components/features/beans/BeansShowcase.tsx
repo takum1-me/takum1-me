@@ -9,7 +9,7 @@ import {
 } from "../../../lib/utils/bean-roasts";
 import { flavorField, type FlavorField } from "../../../lib/utils/flavor-field";
 import { withoutCountry } from "../../../lib/utils/bean-name";
-import { posterWordEm } from "../../../lib/utils/poster-word";
+import { posterWordInk } from "../../../lib/utils/poster-word";
 import {
   countryLabel,
   processLabel,
@@ -313,6 +313,7 @@ function CountryBand({
     () => new Map(views.map((v) => [v.bean.id, flavorField(flavorNotes(v))])),
     [views],
   );
+  const word = posterWordInk(label);
   const field = pointed ? fields.get(pointed.id) : null;
 
   return (
@@ -320,7 +321,8 @@ function CountryBand({
       className={`${styles.band} ${tone ?? ""}`}
       style={
         {
-          "--page-word-em": posterWordEm(label),
+          "--page-word-em": word.em,
+          "--page-word-left": word.left,
           "--cell-rows": views.length,
           ...(pointed && { "--cell-open-y": `${Math.round(pointed.y)}px` }),
           // 面の上では、文字と国名をその面で読める色に替える

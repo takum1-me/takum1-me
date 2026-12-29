@@ -5,6 +5,8 @@
  * 出しておき、CSS 側で「欲しい幅 ÷ em」を文字サイズにする。
  */
 
+import { BEARING, KERNING } from "./poster-word-metrics";
+
 /** Outfit 700 の大文字の送り幅（em） */
 const ADVANCE: Record<string, number> = {
   A: 0.729,
@@ -46,4 +48,33 @@ export function posterWordEm(word: string): number {
     0,
   );
   return Math.round(width * 1000) / 1000;
+}
+
+function kerning(letter: string, next: string | undefined): number {
+  if (!next) return 0;
+  const found = KERNING[letter]
+    ?.split(" ")
+    .find((entry) => entry.startsWith(next));
+  return found ? Number(found.slice(1)) / 1000 : 0;
+}
+
+/**
+ * 1 行に組んだときの、左端の字の頭から右端の字の終わりまで。
+ * 国名を縦に並べて左右の端をそろえるときに使う。
+ */
+export function posterWordInk(word: string): {
+  /** 見えている幅（em） */
+  em: number;
+  /** 左端の字の前に空いている幅（em） */
+  left: number;
+} {
+  const letters = [...word.toUpperCase()];
+  const kerned = letters.reduce(
+    (sum, letter, i) => sum + kerning(letter, letters[i + 1]),
+    0,
+  );
+  const left = (BEARING[letters[0] ?? ""]?.[0] ?? 0) / 1000;
+  const right = (BEARING[letters.at(-1) ?? ""]?.[1] ?? 0) / 1000;
+  const em = posterWordEm(word) - TRACKING + kerned - left - right;
+  return { em: Math.round(em * 1000) / 1000, left };
 }

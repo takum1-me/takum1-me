@@ -101,12 +101,15 @@
   background: var(--color-band);
 }
 
-/* 左端の字を少しだけ断ち切り、帯の底に立たせる */
+/* 帯の底に立たせる。どの国名も、見えている左右の端を同じ位置にそろえる。
+   大きさの上限は字の高さでなく幅で決める（短い国名だけ狭くならないように） */
 .word {
+  --page-word-width: min(46vw, 52rem);
+
   align-self: end;
-  margin-left: calc(var(--page-pad) * -1 - 0.5rem);
+  margin-left: calc(var(--page-pad) * -1 - var(--page-word-left, 0) * 1em);
   transition: color 200ms;
-  font-size: min(47vw / var(--page-word-em), 15rem);
+  font-size: calc(var(--page-word-width) / var(--page-word-em));
 }
 
 .list {
@@ -322,9 +325,9 @@
 
   /* 国名を見出しとして上に置く。底にそろえるのは PC だけ */
   .word {
+    --page-word-width: min(100vw, 34rem);
+
     order: -1;
-    margin-left: calc(var(--page-pad) * -1 - 0.25rem);
-    font-size: min(98vw / var(--page-word-em), 7rem);
   }
 
   .list {
