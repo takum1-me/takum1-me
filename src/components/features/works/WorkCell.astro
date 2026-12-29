@@ -29,49 +29,55 @@ if (genre === "design" && photos && photos.length > 0) {
 }
 ---
 
-<Cell
-  col={col}
-  spread
-  class:list={["work", "is-link", { "is-external": isExternal }]}
->
-  <div class="grid-tag">
-    {
-      githubUrl && (
-        <a
-          class="grid-label text-link work__github"
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub
-        </a>
-      )
-    }
-  </div>
+<Cell col={col} class:list={["work", "is-link", { "is-external": isExternal }]}>
+  <a
+    class="grid-title-m work__link"
+    href={url}
+    {...isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {}}
+  >
+    {title}
+  </a>
 
   <div class="work__thumb">
     {imageUrl && <img src={imageUrl} alt="" loading="lazy" />}
   </div>
 
-  <div>
-    <a
-      class="grid-title-m work__link"
-      href={url}
-      {...isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {}}
-    >
-      {title}
-    </a>
-    {subtitle && <p class="work__subtitle">{subtitle}</p>}
-  </div>
+  {subtitle && <p class="work__subtitle">{subtitle}</p>}
+
+  {
+    githubUrl && (
+      <a
+        class="text-link work__github"
+        href={githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>
+    )
+  }
 </Cell>
 
 <style>
   .work {
+    gap: var(--spacing-md);
     transition: background-color var(--transition);
   }
 
   .work:hover {
     background: var(--color-bg-subtle);
+  }
+
+  /* 4 列で並ぶ幅では余白を詰める。右上の矢印の位置も一緒に動く */
+  @media (width > 48rem) {
+    .work {
+      --spacing-cell: var(--spacing-lg);
+    }
+  }
+
+  /* 右上の矢印と重ならないように空ける */
+  .work__link {
+    padding-right: var(--spacing-xl);
   }
 
   /* タイトルのリンクをマス全体に広げる */
@@ -84,6 +90,9 @@ if (genre === "design" && photos && photos.length > 0) {
   .work__github {
     position: relative;
     z-index: 1;
+    align-self: flex-start;
+    margin-top: auto;
+    font-size: var(--text-entry);
     transition: color var(--transition);
   }
 
@@ -112,7 +121,6 @@ if (genre === "design" && photos && photos.length > 0) {
   }
 
   .work__subtitle {
-    margin-top: var(--spacing-sm);
     color: var(--color-ink-muted);
     font-size: var(--text-entry);
     line-height: var(--text-entry--line-height);

@@ -6,6 +6,7 @@
 .wrapper {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--page-rows, 1), auto) 1fr;
   gap: 1px;
   background: var(--color-rule);
   border: 1px solid var(--color-rule);
@@ -89,6 +90,24 @@
 .filler {
   grid-column: span 4;
   background: var(--color-bg);
+}
+
+/* 絞り込んで件数が減ったとき、カードを伸ばさずに下の余りを受け持つ。
+   余りが無いときは高さ 1px になり、上の罫線を隠して二重線を防ぐ */
+.rest {
+  position: relative;
+  grid-column: 1 / -1;
+  min-height: 1px;
+  margin-top: -1px;
+  background: var(--color-bg);
+}
+
+.rest::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(0px, (100% - 1px) * 999, 1px);
+  background: var(--color-rule);
 }
 
 .body {
@@ -284,13 +303,17 @@
 @media (width <= 48rem) {
   .wrapper {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    align-content: stretch;
   }
 
   .card {
     grid-column: 1 / -1;
   }
 
-  .filler {
+  .filler,
+  .rest {
     display: none;
   }
 

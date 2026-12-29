@@ -45,13 +45,23 @@ const experiences = byGenre("experience").sort((a, b) =>
 
 <Layout title="About">
   <Container size="frame">
-    <PageHeader
-      word="About"
-      title="takum1 について"
-      lead="筑波大学 情報科学類の学生です。コーヒーの抽出と焙煎を続けています。"
-    />
+    <PageHeader word="About" title="takum1 について" sideRows={2}>
+      <!-- 産地・品種 -->
+      <Cell col="9 / 13" slot="side">
+        <h2 class="grid-heading">Origin</h2>
+        <ul class="about-chips">
+          {favoriteCoffees.map((item) => <li>{item.title}</li>)}
+        </ul>
+      </Cell>
 
-    <Grid>
+      <!-- 好きなフレーバー -->
+      <Cell col="9 / 13" slot="side">
+        <h2 class="grid-heading">Flavor</h2>
+        <FlavorWords notes={favoriteFlavors} class="about-flavors" />
+      </Cell>
+    </PageHeader>
+
+    <Grid class="about-grid">
       <!-- 使用器具 -->
       <Cell col="1 / 5">
         <h2 class="grid-heading">Gear</h2>
@@ -66,24 +76,10 @@ const experiences = byGenre("experience").sort((a, b) =>
         </ul>
       </Cell>
 
-      <!-- 産地・品種 -->
-      <Cell col="5 / 9">
-        <h2 class="grid-heading">Origin</h2>
-        <ul class="about-chips">
-          {favoriteCoffees.map((item) => <li>{item.title}</li>)}
-        </ul>
-      </Cell>
-
-      <!-- 好きなフレーバー -->
-      <Cell col="9 / 13">
-        <h2 class="grid-heading">Flavor</h2>
-        <FlavorWords notes={favoriteFlavors} class="about-flavors" />
-      </Cell>
-
       <!-- 所属 -->
       {
         organizations.length > 0 && (
-          <Cell col="1 / 9">
+          <Cell col="5 / 13">
             <h2 class="grid-heading">Affiliation</h2>
             <ul class="about-rows">
               {organizations.map((item) => (
@@ -124,7 +120,7 @@ const experiences = byGenre("experience").sort((a, b) =>
       <!-- 資格 -->
       {
         certifications.length > 0 && (
-          <Cell col="9 / 13">
+          <Cell col="1 / 5" row="span 2">
             <h2 class="grid-heading">Certification</h2>
             <ul class="about-rows">
               {certifications.map((item) => (
@@ -145,7 +141,7 @@ const experiences = byGenre("experience").sort((a, b) =>
       <!-- 経験 -->
       {
         experiences.length > 0 && (
-          <Cell col="1 / 9">
+          <Cell col="5 / 13">
             <h2 class="grid-heading">Experience</h2>
             <ul class="about-rows">
               {experiences.map((item) => (
@@ -167,7 +163,7 @@ const experiences = byGenre("experience").sort((a, b) =>
       }
 
       <!-- その他の関心 -->
-      <Cell col={experiences.length > 0 ? "9 / 13" : "1 / 13"}>
+      <Cell col={certifications.length > 0 ? "5 / 13" : "1 / 13"}>
         <h2 class="grid-heading">Interests</h2>
         <p class="grid-statement about-interests">
           {interests.map((item) => item.title).join("、")}
@@ -179,13 +175,12 @@ const experiences = byGenre("experience").sort((a, b) =>
         SNS_LINKS.map((sns, i) => (
           <Cell
             col={`${1 + i * 4} / ${5 + i * 4}`}
-            sp={i === 2 ? "span 2" : "span 1"}
-            spread
+            class="about-contact"
             href={sns.href}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <SnsIcon variant={sns.variant} size={40} className="about-sns" />
+            <SnsIcon variant={sns.variant} size={28} className="about-sns" />
             <span class="grid-title-m">{sns.name}</span>
           </Cell>
         ))
@@ -195,6 +190,26 @@ const experiences = byGenre("experience").sort((a, b) =>
 </Layout>
 
 <style>
+  /* マスは中身の高さに合わせる */
+  .about-grid {
+    grid-auto-rows: auto;
+  }
+
+  .about-contact {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-md);
+    padding-block: var(--spacing-lg);
+  }
+
+  /* 1 行だけの低いマスなので、矢印は縦の中央に置く */
+  .about-contact::after {
+    inset-block: 0;
+    height: 1em;
+    margin-block: auto;
+  }
+
   .about-rows {
     margin: var(--spacing-md) 0 0;
     padding: 0;
@@ -205,7 +220,7 @@ const experiences = byGenre("experience").sort((a, b) =>
     display: flex;
     align-items: baseline;
     gap: var(--spacing-md) var(--spacing-lg);
-    padding-block: var(--spacing-md);
+    padding-block: 0.625rem;
     border-top: 1px solid var(--color-rule);
   }
 

@@ -5,6 +5,7 @@ import PageHeader from "../components/shared/page/PageHeader.astro";
 import SectionHeading from "../components/shared/page/SectionHeading.astro";
 import Grid from "../components/shared/grid/Grid.astro";
 import Cell from "../components/shared/grid/Cell.astro";
+import { SNS_LINKS } from "../data/site-links";
 import WorkCell from "../components/features/works/WorkCell.astro";
 import { getDisplayWorks } from "../lib/works";
 import {
@@ -29,6 +30,10 @@ const organizationWorks = displayWorks.filter(
   (work) => work.type === "organization",
 );
 
+const GITHUB_URL =
+  SNS_LINKS.find((sns) => sns.variant === "github")?.href ??
+  "https://github.com/takum1-me";
+
 const groups = [
   { label: "Personal", title: "ひとりでつくったもの", works: personalWorks },
   { label: "Team", title: "チームでつくったもの", works: organizationWorks },
@@ -40,18 +45,23 @@ const groups = [
     <PageHeader
       word="Works"
       title="つくったもの"
-      lead="個人でつくったツールとサイトです。"
+      links={[{ label: "GitHub", href: GITHUB_URL, external: true }]}
     />
 
     {
       groups.map((group) => (
         <Grid as="section" class="works-grid">
-          <Cell col="1 / 13" class="works-heading">
-            <h2 class="grid-heading">{group.label}</h2>
-          </Cell>
-          {group.works.map((work, i) => (
+          {/* 種類が 1 つだけのときは、分ける見出しがいらない */}
+          {groups.length === 1 ? (
+            <h2 class="sr-only">{group.label}</h2>
+          ) : (
+            <Cell col="1 / 13" class="works-heading">
+              <h2 class="grid-heading">{group.label}</h2>
+            </Cell>
+          )}
+          {group.works.map((work) => (
             <WorkCell
-              col={i % 2 === 0 ? "1 / 7" : "7 / 13"}
+              col="span 3"
               title={work.title}
               subtitle={work.subtitle}
               url={work.url}
@@ -60,8 +70,11 @@ const groups = [
               photos={work.photos}
             />
           ))}
-          {group.works.length % 2 === 1 && (
-            <Cell col="7 / 13" class="works-filler" />
+          {group.works.length % 4 > 0 && (
+            <Cell
+              col={`span ${(4 - (group.works.length % 4)) * 3}`}
+              class="works-filler"
+            />
           )}
         </Grid>
       ))

@@ -44,14 +44,16 @@
 .site-header__nav {
   display: flex;
 
-  /* 5 項目を同じ幅で並べ、右端の操作ボタンの隣に寄せる。広い画面では
-     左端の罫線が、下のグリッドの中央の罫線とそろう */
-  width: max(26.25rem, 50% - 2 * var(--header-height));
+  /* 下の 12 カラムのグリッドと同じ割りにして、縦の罫線をそろえる。
+     項目は 1 つ 1 カラム、右端のアイコンは 2 つで 1 カラム。
+     +1px はグリッドの列のあいだの罫線のぶん */
+  width: calc((100% + 1px) * 5 / 12);
   margin-left: auto;
 }
 
 .site-header__actions {
   display: flex;
+  width: calc((100% + 1px) / 12);
 }
 
 /* --- アイコンのボタン（カッピングタイマー、配色の切り替え）-------------- */
@@ -60,7 +62,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--header-height);
+  flex: 1 1 0;
   padding: 0;
   background: none;
   border: 0;
@@ -203,7 +205,12 @@ body.has-menu-open {
     display: none;
   }
 
+  .site-header__actions {
+    width: auto;
+  }
+
   .site-header__icon {
+    flex: none;
     width: 3.25rem;
   }
 

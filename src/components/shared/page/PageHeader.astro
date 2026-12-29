@@ -1,10 +1,12 @@
 ---
 /**
  * 全ページ共通のページ見出し（A-1 グリッド）。
- * 左の大きなマスに英単語（word）を巨大に組み、右のマスに導入文を置く。
+ * 左の大きなマスに英単語（word）を巨大に組み、右にそのページの中身やリンクを積む。
+ * 紹介文は公開ページには置かない（2026-12-30）。lead は開発用のページだけで使う。
  * links は関連ページへのリンク。1 つにつき 1 マスを使い、マス全体を押せるようにする。
+ * side スロットには中身のマス（Cell）をそのまま入れ、数を sideRows で渡す。
  * aside スロットは導入文の下のマスに出す（補足の文など）。
- * title（和文）は画面には出さない。巨大な英単語と導入文で足り、和文の添え書きは
+ * title（和文）は画面には出さない。巨大な英単語で足り、和文の添え書きは
  * テンションが浮くため（2026-11-19）。見出しの読み上げにだけ使う。
  *
  * ルート自体が Grid なので、<Container size="frame"> の中で本文の Grid と
@@ -20,17 +22,38 @@ export interface Props {
   word?: string;
   lead?: string;
   /** 関連ページ。back を付けると矢印が左向きになる */
-  links?: { label: string; href: string; back?: boolean }[];
+  links?: {
+    label: string;
+    href: string;
+    back?: boolean;
+    /** 別タブで開く */
+    external?: boolean;
+  }[];
+  /** side スロットに入れたマスの数 */
+  sideRows?: number;
+  /**
+   * 見出しだけで 1 画面を埋めるページ向け。英単語をマスの高さいっぱいまで大きくする。
+   * 値はマスの幅に対する文字の大きさの上限（cqi。字数が少ないほど大きくできる）
+   */
+  fill?: number;
   /** 見出しのマスを詰める（現場で 1 画面に収めたいページ向け） */
   compact?: boolean;
 }
 
-const { title, word, lead, links = [], compact = false } = Astro.props;
+const {
+  title,
+  word,
+  lead,
+  links = [],
+  sideRows = 0,
+  fill,
+  compact = false,
+} = Astro.props;
 // 下に伸びる字（g / j / p / q / y）があるときだけ、字面を罫線に寄せずに余白を残す
 const hasDescender = word ? /[gjpqy]/.test(word) : false;
 const hasAside = Astro.slots.has("aside");
 // 右に積むマスの数。左の見出しのマスは、この段数ぶん縦に伸ばす
-const sideCount = (lead ? 1 : 0) + links.length + (hasAside ? 1 : 0);
+const sideCount = (lead ? 1 : 0) + sideRows + links.length + (hasAside ? 1 : 0);
 const hasSide = sideCount > 0;
 ---
 
@@ -39,7 +62,10 @@ const hasSide = sideCount > 0;
     col={hasSide ? "1 / 9" : "1 / 13"}
     row={sideCount > 1 ? `span ${sideCount}` : "auto"}
     fit={Boolean(word)}
-    class:list={["page-header__main", { "is-compact": compact }]}
+    class:list={[
+      "page-header__main",
+      { "is-compact": compact, "is-fill": fill },
+    ]}
   >
     {
       word ? (
@@ -49,6 +75,7 @@ const hasSide = sideCount > 0;
             "page-header__word",
             { "has-descender": hasDescender },
           ]}
+          style={fill ? `--text-fill: ${fill}cqi` : undefined}
         >
           {word}
           <span class="sr-only">（{title}）</span>
@@ -67,12 +94,16 @@ const hasSide = sideCount > 0;
     )
   }
 
+  <slot name="side" />
+
   {
-    links.map(({ label, href, back }) => (
+    links.map(({ label, href, back, external }) => (
       <Cell
         col="9 / 13"
         sp={links.length === 2 ? "span 1" : "span 2"}
         href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
         class:list={["page-header__link", { "is-back": back }]}
       >
         <span class="grid-title-l">{label}</span>
@@ -104,6 +135,15 @@ const hasSide = sideCount > 0;
   .page-header__word {
     margin-left: -0.04em;
     margin-bottom: -0.04em;
+  }
+
+  /* 幅と高さの、先にいっぱいになるほうに字の大きさを合わせる */
+  .page-header__main.is-fill {
+    container-type: size;
+  }
+
+  .is-fill .page-header__word {
+    font-size: min(var(--text-fill), 100cqb / var(--text-giant--line-height));
   }
 
   /* g や y の下に伸びる部分はマスで切らずに見せる */

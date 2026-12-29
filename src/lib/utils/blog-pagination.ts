@@ -2,7 +2,8 @@
  * ブログ一覧のページ送り。
  * モバイルでは全件そのまま流し、デスクトップでのみページに区切る。
  */
-const ITEMS_PER_PAGE = 6;
+/** 4 列 × 2 段 */
+const ITEMS_PER_PAGE = 8;
 const MOBILE_QUERY = "(width <= 47.9375rem)";
 
 export class BlogPagination {
