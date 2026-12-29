@@ -90,12 +90,12 @@
 }
 
 /* 右上の矢印の札と重ならないように空ける */
-.country {
+.source {
   padding-right: var(--spacing-xl);
 }
 
-.country,
-.meta {
+.source,
+.roast {
   color: var(--color-ink-faint);
 }
 

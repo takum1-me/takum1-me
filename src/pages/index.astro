@@ -12,12 +12,10 @@ import Cell from "../components/shared/grid/Cell.astro";
 import {
   getAllBeans,
   sortBeansForDisplay,
-  toArray,
   beanPath,
   type Bean,
 } from "../lib/microcms/beans-list";
 import { fetchNoteRSS, type NoteArticle } from "../lib/note-rss";
-import { processLabel } from "../data/bean-meta";
 import { getDisplayWorks, type DisplayWork } from "../lib/works";
 import { getRoastLogs } from "../lib/roast-logs";
 import { buildRoastCurveSvg } from "../lib/utils/roast-chart";
@@ -57,14 +55,8 @@ const roastedOn = formatDotDate(latestRoast?.roastedAt);
 const roastingRoasts = roasting ? beanRoasts(roasting) : [];
 // トップは 1 マスなので、味はいちばん浅い焙煎度のものだけ出す
 const roastingNotes = roastingRoasts[0]?.notes ?? [];
-const roastingMeta = roasting
-  ? [
-      ...toArray(roasting.process).map(processLabel),
-      ...roastingRoasts.flatMap((r) => r.label ?? []),
-    ]
-      .filter(Boolean)
-      .join(" · ")
-  : "";
+// 精製は豆の名前に入っているので、名前の下には焙煎度だけを出す
+const roastingLevel = roastingRoasts.flatMap((r) => r.label ?? []).join(" · ");
 
 // 記事は画面が高いほど多く見せる
 const LIST_MAX = 7;
@@ -107,7 +99,7 @@ const personalWorks = works
                 </p>
               )}
               <p class="grid-title-l">{roasting.name}</p>
-              {roastingMeta && <p class="top-roast__meta">{roastingMeta}</p>}
+              {roastingLevel && <p class="top-roast__level">{roastingLevel}</p>}
             </div>
             <FlavorWords notes={roastingNotes} max={3} />
             {latestRoast && (
@@ -206,8 +198,8 @@ const personalWorks = works
 
   /* --- 直前に焼いた豆 ------------------------------------------------------- */
 
-  /* 精製・焙煎度は豆の名前の 3 行目として、半分強の大きさ・薄い墨で続ける */
-  .top-roast__meta {
+  /* 焙煎度は豆の名前の下として、半分強の大きさ・薄い墨で続ける */
+  .top-roast__level {
     margin-top: var(--spacing-sm);
     color: var(--color-ink-faint);
     font-size: calc(var(--text-title-l) * 0.58);

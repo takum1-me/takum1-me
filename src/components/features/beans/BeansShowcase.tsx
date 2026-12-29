@@ -252,9 +252,13 @@ function BeanModal({
 
 function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
   const { bean } = view;
-  const meta = [...view.processes, ...roastLabels(view)]
-    .filter(Boolean)
-    .join(" · ");
+  // 産地と精製は名前の上、焙煎度は名前の下。同じ行に並べると、焙煎度が
+  // 2 つある豆でどこまでが精製か読み取れないので、場所で分ける
+  const source = [
+    ...view.countries.map((c) => c.label),
+    ...view.processes,
+  ].join(" · ");
+  const roast = roastLabels(view).join(" · ");
 
   // リンクとして扱えるように <a>。通常クリックはモーダルを開き、
   // 修飾キー・中クリックはブラウザに任せて別タブで開けるようにする。
@@ -277,14 +281,12 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
         )}
 
         <div className={styles.heading}>
-          {view.countries.length > 0 && (
-            <span className={`${styles.country} ${styles.label}`}>
-              {view.countries.map((c) => c.label).join(" · ")}
-            </span>
+          {source && (
+            <span className={`${styles.source} ${styles.label}`}>{source}</span>
           )}
           <h3 className={styles.name}>{bean.name}</h3>
-          {meta && (
-            <span className={`${styles.meta} ${styles.label}`}>{meta}</span>
+          {roast && (
+            <span className={`${styles.roast} ${styles.label}`}>{roast}</span>
           )}
         </div>
 
