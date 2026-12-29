@@ -62,14 +62,25 @@
 
 /* ---- 国の帯 ---- */
 
-/* 余った高さは、豆の数に応じて帯どうしで分け合う */
+/* どの国の帯も同じ高さ。いちばん豆の多い国に合わせ、余った高さは均等に分ける */
+.bands {
+  display: grid;
+  flex: 1 0 auto;
+  grid-auto-rows: 1fr;
+}
+
 .band {
+  /* 低い画面では国名も縮めて、4 か国を 1 画面に収める */
+  --page-word-width: min(45vw, 52rem, 70svh);
+
   position: relative;
   display: grid;
-  flex: var(--cell-rows) 0 auto;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2rem;
-  padding: 1.375rem var(--page-pad) 0;
+  grid-template-columns: calc(var(--page-word-width) - var(--page-pad)) minmax(
+      0,
+      1fr
+    );
+  gap: 1.5rem;
+  padding: 1.125rem var(--page-pad) 0;
   overflow: hidden;
   background: var(--color-bg);
   isolation: isolate;
@@ -104,8 +115,6 @@
 /* 帯の底に立たせる。どの国名も、見えている左右の端を同じ位置にそろえる。
    大きさの上限は字の高さでなく幅で決める（短い国名だけ狭くならないように） */
 .word {
-  --page-word-width: min(46vw, 52rem);
-
   align-self: end;
   margin-left: calc(var(--page-pad) * -1 - var(--page-word-left, 0) * 1em);
   transition: color 200ms;
@@ -117,7 +126,7 @@
   gap: 0.75rem;
   align-self: center;
   margin: 0;
-  padding: 0 0 1.375rem;
+  padding: 0 0 1.125rem;
   list-style: none;
 }
 
@@ -126,13 +135,18 @@
   align-self: end;
 }
 
+/* 名前と味を 1 行に並べ、味は右端にそろえる。入りきらなければ味を下に送る */
 .bean {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
 }
 
 /* 名前が主役。味はこれより小さく組む */
 .name {
-  font-size: 1.75rem;
+  font-size: clamp(1.2rem, 1.55vw, 1.5rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -305,6 +319,13 @@
   background: currentcolor;
 }
 
+/* 1 行に入りきらない幅では、どの豆も味を名前の下に置く */
+@media (width <= 72rem) {
+  .bean {
+    display: block;
+  }
+}
+
 @media (width <= 48rem) {
   .filters {
     order: 1;
@@ -318,6 +339,8 @@
   }
 
   .band {
+    --page-word-width: min(100vw, 34rem);
+
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     padding-top: 1.5rem;
@@ -325,9 +348,12 @@
 
   /* 国名を見出しとして上に置く。底にそろえるのは PC だけ */
   .word {
-    --page-word-width: min(100vw, 34rem);
-
     order: -1;
+  }
+
+  /* 縦に流して読むので、高さはそろえず豆の数なりにする */
+  .bands {
+    grid-auto-rows: auto;
   }
 
   .list {

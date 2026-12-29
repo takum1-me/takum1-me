@@ -323,7 +323,6 @@ function CountryBand({
         {
           "--page-word-em": word.em,
           "--page-word-left": word.left,
-          "--cell-rows": views.length,
           ...(pointed && { "--cell-open-y": `${Math.round(pointed.y)}px` }),
           // 面の上では、文字と国名をその面で読める色に替える
           ...(field && {
@@ -520,15 +519,17 @@ export default function BeansShowcase({
       {filtered.length === 0 ? (
         <p className={styles.empty}>条件に合う豆はありません。</p>
       ) : (
-        bands.map(([label, items], i) => (
-          <CountryBand
-            key={label}
-            label={label}
-            views={items}
-            tone={TONES[(bands.length - 1 - i) % TONES.length]}
-            onOpen={open}
-          />
-        ))
+        <div className={styles.bands}>
+          {bands.map(([label, items], i) => (
+            <CountryBand
+              key={label}
+              label={label}
+              views={items}
+              tone={TONES[(bands.length - 1 - i) % TONES.length]}
+              onOpen={open}
+            />
+          ))}
+        </div>
       )}
 
       {openView && (
