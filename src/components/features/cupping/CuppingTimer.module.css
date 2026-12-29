@@ -1,20 +1,13 @@
-/* カッピングタイマー（A-1 グリッド）。
-   PageHeader のグリッドの直下に続く罫線グリッドとして組む。client:only の島に
-   包まれるので、上辺の罫線はここで外しておく。
+/* カッピングタイマー。線は引かず、面の色の違いだけで 3 つの時間を分ける。
    色・寸法はグローバルトークンを参照する。ここで独自のパレットを作らないこと。 */
 .timer {
   display: grid;
+  grid-template-rows: 1fr auto auto auto auto;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1px;
-  width: 100%;
-  background: var(--color-rule);
-  border: 1px solid var(--color-rule);
-  border-top: 0;
 }
 
 .timer > * {
   margin: 0;
-  background: var(--color-bg);
 }
 
 /* 何の時間かが離れても読めるよう、見出しの大きさで組む */
@@ -22,7 +15,7 @@
 .mark__label,
 .sound__label {
   font-size: var(--text-statement);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -39,7 +32,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-  padding: var(--spacing-cell);
+  justify-content: space-between;
+  padding: var(--spacing-md) var(--page-pad) var(--spacing-2xl);
   transition:
     background-color var(--transition),
     color var(--transition);
@@ -53,7 +47,8 @@
 }
 
 .elapsed__clock {
-  font-size: clamp(5rem, 19vw, 15rem);
+  font-weight: 700;
+  font-size: clamp(5rem, 19vw, 12rem);
   letter-spacing: -0.03em;
 }
 
@@ -79,26 +74,26 @@
 .marks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-}
-
-.timer > .marks {
-  background: var(--color-rule);
 }
 
 .mark {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-  padding: var(--spacing-cell);
-  background: var(--color-bg);
+  padding: var(--spacing-xl) var(--page-pad);
+  background: var(--color-band);
   transition:
     background-color var(--transition),
     color var(--transition);
 }
 
+/* 2 つの面を色で分ける */
+.mark:nth-child(2) {
+  background: var(--color-bg-subtle);
+}
+
 /* 区切りを過ぎたマスはベタにする（ライトは墨、ダークは生成り） */
-.mark--done {
+.mark.mark--done {
   background: var(--color-accent);
 }
 
@@ -114,7 +109,7 @@
 }
 
 .mark__target {
-  color: var(--color-ink-faint);
+  color: var(--color-ink-muted);
   font-size: var(--text-lead);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -135,12 +130,13 @@
 }
 
 .mark__clock {
+  font-weight: 700;
   font-size: clamp(2.125rem, 8vw, 5.5rem);
   letter-spacing: -0.02em;
 }
 
 .mark__cs {
-  color: var(--color-ink-faint);
+  color: var(--color-ink-muted);
   font-size: var(--text-lead);
 }
 
@@ -154,6 +150,8 @@
   border-radius: 0;
   background: none;
   color: inherit;
+  font-family: inherit;
+  font-weight: 700;
   font-size: clamp(2.125rem, 8vw, 5.5rem);
   letter-spacing: -0.02em;
   text-align: center;
@@ -183,7 +181,6 @@
   display: block;
   overflow: hidden;
   height: 0.5rem;
-  border: 1px solid var(--color-rule);
   background: var(--color-bg);
 }
 
@@ -194,7 +191,7 @@
 }
 
 .mark--done .mark__bar {
-  border-color: var(--color-on-accent);
+  background: var(--color-line-strong);
 }
 
 .mark--done .mark__fill {
@@ -205,11 +202,6 @@
 .controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1px;
-}
-
-.timer > .controls {
-  background: var(--color-rule);
 }
 
 .primary,
@@ -226,17 +218,18 @@
 }
 
 .primary {
-  padding: var(--spacing-lg) var(--spacing-cell);
+  padding: var(--spacing-lg) var(--page-pad);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: var(--text-title-m);
+  font-weight: 700;
   line-height: 1;
   text-align: left;
 }
 
 .primary:hover {
   background: var(--color-accent-strong);
-  color: var(--color-on-ink);
+  color: var(--color-on-accent);
 }
 
 /* 走っているあいだは地の色に戻す。目立たせたいのは数字のほう */
@@ -251,11 +244,11 @@
 }
 
 .secondary {
-  padding: var(--spacing-lg) var(--spacing-cell);
+  padding: var(--spacing-lg) var(--page-pad);
   background: var(--color-bg);
   color: var(--color-ink);
   font-size: var(--text-lead);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: var(--text-label--letter-spacing);
 }
 
@@ -275,7 +268,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm) var(--spacing-lg);
-  padding: var(--spacing-md) var(--spacing-cell);
+  padding: var(--spacing-md) var(--page-pad);
   color: var(--color-ink);
   font-size: var(--text-lead);
 }
@@ -300,7 +293,7 @@
 }
 
 .status {
-  padding: var(--spacing-md) var(--spacing-cell);
+  padding: var(--spacing-md) var(--page-pad);
   color: var(--color-ink-faint);
   font-size: var(--text-lead);
   line-height: 1.5;

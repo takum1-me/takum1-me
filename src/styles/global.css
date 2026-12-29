@@ -1,21 +1,13 @@
 @import "tailwindcss";
-@import "@fontsource/eb-garamond/400.css";
-@import "@fontsource-variable/schibsted-grotesk/wght.css";
-@import "@fontsource/zen-kaku-gothic-new/500.css";
-@import "@fontsource/zen-kaku-gothic-new/700.css";
+@import "@fontsource-variable/outfit/wght.css";
+@import "@fontsource/line-seed-jp/400.css";
+@import "@fontsource/line-seed-jp/700.css";
 
 @theme {
   /* --- Typefaces ---------------------------------------------------------
-     2026-11-19 確定（Figma「Pages — Final」）。文字は硬質なグロテスク
-     （欧文 Schibsted Grotesk・和文 Zen Kaku Gothic New）で組み、EB Garamond は
-     ワードマークとページの巨大な英単語（.grid-giant）だけに残す。
-     嫌われたのは「細く小さい大文字のゴシック」なので、太さとサイズで補う：
-     見出しは 600、本文は欧文 400／和文 500、15px 未満の文字は置かない。
-     等幅はコードと計測値の表だけに使う。 */
-  --font-sans:
-    "Schibsted Grotesk Variable", "Zen Kaku Gothic New", "Hiragino Sans",
-    sans-serif;
-  --font-serif: "EB Garamond", serif;
+     太い幾何学ゴシック 1 種で組む（2026-12-30）。欧文 Outfit・和文 LINE Seed JP。
+     使う太さは 400 と 700 だけ。等幅はコードと計測値の表だけに使う。 */
+  --font-sans: "Outfit Variable", "LINE Seed JP", "Hiragino Sans", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
 
   /* --- Type scale --------------------------------------------------------
@@ -25,7 +17,7 @@
   --text-small--line-height: 1.6;
   --text-body: 1rem;
   --text-body--line-height: 1.8;
-  --text-lead: 1.1875rem;
+  --text-lead: 1rem;
   --text-lead--line-height: 1.8;
   --text-h3: 1.1875rem;
   --text-h3--line-height: 1.5;
@@ -39,31 +31,30 @@
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.03em;
 
-  /* --- Grid type (2026-11 リデザイン「A-1 グリッド」) ----------------------
-     罫線で区切ったマスの中で使う大小の極端な組み合わせ。
-     giant はマス幅に追従させるため cqi 指定で、親に container-type が要る
-     （Cell.astro の `fit` を付けたマス）。 */
-  --text-giant: 33cqi;
-  --text-giant--line-height: 0.78;
-  --text-giant--letter-spacing: -0.05em;
-  --text-title-l: clamp(1.9375rem, 3.35vw, 3rem);
-  --text-title-l--line-height: 1.02;
+  /* --- 一覧や見出しの文字 -------------------------------------------------- */
+
+  /* ページ名。巨大な文字は国名の絵（.poster-word）だけに使う */
+  --text-page: 2rem;
+  --text-page--line-height: 1.1;
+  --text-page--letter-spacing: -0.01em;
+  --text-title-l: clamp(1.5rem, 2.2vw, 2rem);
+  --text-title-l--line-height: 1.15;
   --text-title-l--letter-spacing: -0.03em;
-  --text-title-m: clamp(1.4rem, 2.05vw, 1.8125rem);
-  --text-title-m--line-height: 1.05;
+  --text-title-m: clamp(1.25rem, 1.5vw, 1.375rem);
+  --text-title-m--line-height: 1.2;
   --text-title-m--letter-spacing: -0.03em;
-  --text-number: 1.0625rem;
+  --text-number: 1rem;
   --text-number--line-height: 1.3;
-  --text-statement: clamp(1.1875rem, 1.7vw, 1.5rem);
+  --text-statement: 1.125rem;
   --text-statement--line-height: 1.55;
   --text-statement--letter-spacing: -0.01em;
-  --text-entry: clamp(1rem, 1.35vw, 1.1875rem);
+  --text-entry: 1rem;
   --text-entry--line-height: 1.5;
 
-  /* マスの中の見出し（「Writing」「Gear」など）。英語の名詞 1 語で組む */
-  --text-heading: clamp(1.5rem, 2vw, 1.8125rem);
-  --text-heading--line-height: 1.1;
-  --text-heading--letter-spacing: -0.03em;
+  /* まとまりの見出し（「Writing」「Gear」など）。英語の名詞 1 語で組む */
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.02em;
 
   /* 情報としての小さな添え書き。大文字・字間・イタリックにしない */
   --text-label: 1rem;
@@ -71,51 +62,48 @@
   --text-label--letter-spacing: 0;
   --text-label--font-weight: 500;
 
-  /* 豆のフレーバー名。1 語ずつ色のグラデーションで組む（.flavor-words）。
-     豆の名前が主役なので、名前よりはっきり小さくする */
-  --text-flavor: clamp(1.25rem, 1.7vw, 1.5rem);
-  --text-flavor--line-height: 1.25;
-  --text-flavor--letter-spacing: -0.025em;
+  /* 豆のフレーバー名。豆の名前が主役なので、名前よりはっきり小さくする */
+  --text-flavor: 1.0625rem;
+  --text-flavor--line-height: 1.4;
+  --text-flavor--letter-spacing: 0;
 
   /* --- Colour ------------------------------------------------------------
-     墨と生成りだけで組む。差し色は持たず、アクセントも墨にする（2026-12-25） */
-  --color-bg: #faf8f5;
-  --color-bg-subtle: #f4efe7;
-  --color-surface: #fff;
-  --color-line: #e9e1d7;
-  --color-line-strong: #d9ccbb;
-  --color-ink: #2a2521;
-  --color-ink-muted: #63594f;
-  --color-ink-faint: #8a7f72;
-  --color-accent: #2a2521;
-  --color-accent-strong: #2a2521;
-  --color-accent-soft: rgb(42 37 33 / 14%);
+     くすんだ砂色と墨の 2 面で組む（2026-12-30）。れんが色は焙煎カーブと、
+     直前に焼いた豆の名前だけに使う。墨の面に載せる色は .tone-ground で
+     まとめて差し替えるので、ページ側は同じ名前の色を使い続けてよい。 */
+  --color-bg: #cfc6b2;
+  --color-bg-subtle: #c2b8a2;
+  --color-surface: #dad2c1;
+  --color-line: #b5ab95;
+  --color-line-strong: #958b76;
+  --color-ink: #1a1916;
+  --color-ink-muted: #453f35;
+  --color-ink-faint: #4f4a3f;
+  --color-accent: #1a1916;
+  --color-accent-strong: #1a1916;
+  --color-accent-soft: rgb(26 25 22 / 18%);
 
-  /* 焙煎ログのグラフで RoR を見分けるためだけの色。温度系列は
-     アクセントとニュートラルで足りるので、増やすのはこの 1 色に留める */
-  --color-roast-ror: #6b8f6a;
+  /* 墨の面と、砂色のあいだに挟むもう一段暗い砂色 */
+  --color-ground: #2b2a27;
+  --color-band: #b9af9a;
 
-  /* グリッドの罫線と、墨のベタ面に乗せる文字。罫線はインクと同じ墨色だが、
-     役割が違うので名前を分けておく */
-  --color-rule: #2a2521;
-  --color-on-ink: #faf8f5;
+  /* 絵として組む巨大な文字（国名） */
+  --color-letter: #4a4945;
+  --color-brick: #a8402f;
+
+  /* 焙煎ログのグラフで RoR を見分けるためだけの色 */
+  --color-roast-ror: #3d6340;
 
   /* アクセント色のベタに載せる文字 */
-  --color-on-accent: #faf8f5;
+  --color-on-accent: #cfc6b2;
 
   /* --- Layout ------------------------------------------------------------ */
   --container-prose: 44rem;
   --container-page: 64rem;
   --container-wide: 76rem;
 
-  /* 罫線グリッドの外枠。左右のガターを持たず、画面端まで罫線を通す */
+  /* 面は画面の端まで敷き、中身はこの幅で止める */
   --container-frame: 90rem;
-  --spacing-cell: clamp(1.25rem, 2.8vw, 2.5rem);
-  --spacing-row: 7.5rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-pill: 999px;
   --spacing-gap: 1rem;
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -129,35 +117,74 @@
 :root {
   /* Values Tailwind has no namespace for, but pages still need. */
   --gutter: clamp(1.25rem, 5vw, 2.5rem);
-  --header-height: 4rem;
+  --header-height: 4.5rem;
+
+  /* 画面の端から中身までの余白。広い画面では中身が --container-frame で止まる */
+  --page-pad: max(
+    clamp(1.25rem, 3.9vw, 3.5rem),
+    calc((100vw - var(--container-frame)) / 2 + 3.5rem)
+  );
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition: 180ms var(--ease-out);
-  --shadow-hover: 0 0.5rem 1.5rem rgb(42 37 33 / 8%);
-  --shadow-modal: 0 1.5rem 4rem rgb(42 37 33 / 18%);
+  --shadow-modal: 0 1.5rem 4rem rgb(26 25 22 / 18%);
 }
 
-/* --- ダークモード（Figma の Color コレクション「Dark」）-------------------
-   墨の地に生成りの文字。アクセントも生成りにする。
-   色の名前はライトと同じなので、ページ側は何も切り替えなくてよい。
-   どちらを使うかは Layout の head で <html data-theme> に決めておく
-   （保存した選択があればそれ、なければ OS の設定）。 */
+/* --- ダークモード --------------------------------------------------------
+   墨の地に生成りの文字。色の名前はライトと同じなので、ページ側は何も
+   切り替えなくてよい。どちらを使うかは Layout の head で <html data-theme>
+   に決めておく（保存した選択があればそれ、なければ OS の設定）。 */
 :root[data-theme="dark"] {
-  --color-bg: #161514;
-  --color-bg-subtle: #1f1d1b;
-  --color-surface: #1f1d1b;
-  --color-line: #2f2c29;
-  --color-line-strong: #4a4743;
-  --color-ink: #efece6;
-  --color-ink-muted: #9a958d;
-  --color-ink-faint: #9a958d;
-  --color-accent: #efece6;
-  --color-accent-strong: #efece6;
-  --color-accent-soft: rgb(239 236 230 / 12%);
-  --color-rule: #4a4743;
-  --color-on-ink: #161514;
-  --color-on-accent: #161514;
+  --color-bg: #1b1a18;
+  --color-bg-subtle: #2a2926;
+  --color-surface: #242320;
+  --color-line: #3a3835;
+  --color-line-strong: #6a665c;
+  --color-ink: #e4dcc9;
+  --color-ink-muted: #b8b09e;
+  --color-ink-faint: #a69e8d;
+  --color-accent: #e4dcc9;
+  --color-accent-strong: #e4dcc9;
+  --color-accent-soft: rgb(228 220 201 / 18%);
+  --color-ground: #3a3935;
+  --color-band: #2a2926;
+  --color-letter: #d2c9b5;
+  --color-brick: #c25843;
+  --color-roast-ror: #8fb48d;
+  --color-on-accent: #1b1a18;
 
   color-scheme: dark;
+}
+
+/* --- 墨の面 --------------------------------------------------------------
+   付けた要素の中だけ、文字と線の色が墨の地に載る組に変わる。 */
+.tone-ground {
+  --color-bg: var(--color-ground);
+  --color-bg-subtle: #3a3935;
+  --color-surface: #35342f;
+  --color-line: #45433e;
+  --color-line-strong: #6a665c;
+  --color-ink: #e4dcc9;
+  --color-ink-muted: #b8b09e;
+  --color-ink-faint: #a69e8d;
+  --color-accent: #e4dcc9;
+  --color-accent-strong: #e4dcc9;
+  --color-accent-soft: rgb(228 220 201 / 18%);
+  --color-letter: #cfc6b2;
+  --color-roast-ror: #8fb48d;
+  --color-on-accent: #1b1a18;
+
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] .tone-ground {
+  --color-bg-subtle: #494741;
+  --color-surface: #45433e;
+  --color-line: #55524b;
+  --color-line-strong: #7d786c;
+  --color-ink-muted: #c4bca9;
+  --color-ink-faint: #bdb5a3;
+  --color-letter: #8d8676;
 }
 
 @layer base {
@@ -187,7 +214,7 @@
   h4 {
     margin: 0;
     color: var(--color-ink);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.4;
   }
 
@@ -228,7 +255,6 @@
     outline-offset: 2px;
   }
 
-  /* PageHeader の aside は各ページのスロットなので、スコープ外のここで下線を付ける */
   .page-header__aside a {
     text-decoration: underline;
     text-decoration-color: var(--color-line-strong);
@@ -241,123 +267,34 @@
   }
 }
 
-/* --- 短いページでも本文の罫線グリッドをフッターまで伸ばす ---------------
-   Layout の .site-main は縦の flex。最後のグリッドの行が残りの高さを分け合い、
-   フッターとのあいだに空白を作らない。React の島（astro-island）は
-   display: contents なので、その子を伸ばす。 */
+/* --- ページの縦の組み方 --------------------------------------------------
+   Layout の .site-main は縦の flex。React の島（astro-island）は
+   display: contents なので、その子をフッターまで伸ばす。 */
 :where(.site-main) > .container--frame {
-  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
 }
 
-/* 外枠の縦線をヘッダーの裏まで上に伸ばしておく。引っ張りスクロール
-   （バウンス）でヘッダーと本文のあいだが空いても、縦線が途切れない */
-:where(.site-main) > .container--frame::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 100%;
-  height: 100lvh;
-  border-inline: 1px solid var(--color-rule);
-  pointer-events: none;
-}
-
-:where(.site-main > .container--frame) > .grid:last-child,
+:where(.site-main > .container--frame) > .is-last,
 :where(.site-main > .container--frame > astro-island:last-child) > * {
   flex: 1;
 }
 
-/* 最初のグリッドの上枠はヘッダーの下線と重なるので消す。残すと、
-   スクロールやバウンスで罫線が 2 本に分かれて見える。
-   Grid の scoped style（.grid[data-astro-cid-*]）に勝つよう詳細度を持たせる */
-:where(.site-main) > .container--frame > .grid:first-child {
-  border-top: 0;
-}
-
-/* --- 押せる場所の目印 ----------------------------------------------------
-   罫線グリッドでは、押せるマスと押せないマスが同じ形をしている。見分けが
-   つくよう、押せるものには次の目印を必ず付ける（押せないものには付けない）。
-   - マス全体がリンク: 右上の角に矢印（サイト内 → / 外部 ↗ / 戻る ←）
-   - 一覧の行のリンク: 行の右端の矢印（.link-row）
-   - 文中のリンク: 下線（.text-link）
-   - ボタン: 罫線で囲った箱（.box-button）
-   矢印は枠で囲まず、アクセント色の文字だけで置く（2026-11-19、ベタ面と
-   箱の枠をなくした）。カーソルを乗せると矢印が進む方向へ少し動く。
-   Cell の scoped style より後に効かせるため、ここはレイヤーに入れない。 */
-:where(.cell.is-link, .link-card) {
+/* --- 押せる場所 ----------------------------------------------------------
+   枠や矢印は付けない。まとまり全体を押せるようにし、カーソルを乗せると
+   見出しに下線が付く。文中のリンク（.text-link）だけは初めから下線を引く。 */
+:where(.cell.is-link, .link-row) {
   cursor: pointer;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
-:where(.cell.is-link, .link-card)::after {
-  content: "→";
-  position: absolute;
-  top: var(--spacing-cell);
-  right: var(--spacing-cell);
-  z-index: 1;
-  color: var(--color-accent);
-  font-size: var(--text-lead);
-  line-height: 1;
-  transition: transform var(--transition);
-}
-
-:where(.cell.is-external, .link-card.is-external)::after {
-  content: "↗";
-}
-
-:where(.cell.is-back)::after {
-  content: "←";
-}
-
-:where(.cell.is-link, .link-card):hover::after,
-:where(.cell.is-link, .link-card):focus-visible::after {
-  transform: translateX(0.2rem);
-}
-
-:where(.cell.is-external, .link-card.is-external):hover::after {
-  transform: translate(0.15rem, -0.15rem);
-}
-
-:where(.cell.is-back):hover::after {
-  transform: translateX(-0.2rem);
-}
-
-/* 矢印と重ならないよう、マスの 1 行目（ラベルの行）は右を空けておく */
-:where(.cell.is-link, .link-card) > :where(.grid-tag:first-child) {
-  padding-right: var(--spacing-xl);
-}
-
-/* 一覧の行のリンク */
-.link-row {
-  position: relative;
-  padding-right: var(--spacing-xl);
-  transition:
-    background-color var(--transition),
-    color var(--transition);
-}
-
-.link-row::after {
-  content: "→";
-  position: absolute;
-  top: 50%;
-  right: var(--spacing-xs);
-  color: var(--color-accent);
-  font-size: var(--text-body);
-  line-height: 1;
-  transform: translateY(-50%);
-  transition: transform var(--transition);
-}
-
-.link-row[target="_blank"]::after {
-  content: "↗";
-}
-
-.link-row:hover {
-  background: var(--color-bg-subtle);
-}
-
-.link-row:hover::after {
-  transform: translate(0.2rem, -50%);
+:where(.cell.is-link):hover :where(.link-title),
+:where(.link-row):hover :where(.link-title) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 /* 文中・ラベルの中のリンク */
@@ -373,14 +310,14 @@
   color: var(--color-accent-strong);
 }
 
-/* ボタン。押せることが形でわかるよう、罫線で囲った箱にする */
+/* ボタン。文字だけで置く */
 .box-button {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg);
-  border: 1px solid var(--color-rule);
+  padding: var(--spacing-sm) 0;
+  background: none;
+  border: 0;
   color: var(--color-ink);
   font-family: inherit;
   font-size: var(--text-label);
@@ -398,27 +335,25 @@
   cursor: default;
 }
 
-/* 押している状態はベタにせず、太字と下線で示す */
 .box-button:hover:not(:disabled) {
-  background: var(--color-bg-subtle);
-}
-
-.box-button[aria-pressed="true"] {
-  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
-/* --- 罫線グリッドの文字（A-1）-------------------------------------------
-   Cell の中身はページ側のマークアップなので、全ページ共通の型はここに置く。
-   色はマスの地から継ぐので、ここでは色を持たせない。
-   書体は全てグロテスクで、Garamond は巨大な英単語（.grid-giant）だけ。 */
+.box-button[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* --- 共通の文字の型 ------------------------------------------------------
+   色は載っている面から継ぐので、ここでは色を持たせない。 */
 @layer components {
   /* マスの見出し。英語の名詞 1 語（Writing / Gear / Spec …）で組む。
      和文の添え書き（「— 書いたもの」）は付けない */
   .grid-heading {
     font-size: var(--text-heading);
-    font-weight: 600;
+    font-weight: 700;
     line-height: var(--text-heading--line-height);
     letter-spacing: var(--text-heading--letter-spacing);
   }
@@ -439,17 +374,9 @@
     color: var(--color-ink-faint);
   }
 
-  .grid-giant {
-    font-family: var(--font-serif);
-    font-size: var(--text-giant);
-    font-weight: 400;
-    line-height: var(--text-giant--line-height);
-    letter-spacing: var(--text-giant--letter-spacing);
-  }
-
   .grid-title-l,
   .grid-title-m {
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .grid-title-l {
@@ -473,14 +400,14 @@
 
   .grid-statement {
     font-size: var(--text-statement);
-    font-weight: 600;
+    font-weight: 700;
     line-height: var(--text-statement--line-height);
     letter-spacing: var(--text-statement--letter-spacing);
   }
 
   .grid-entry {
     font-size: var(--text-entry);
-    font-weight: 600;
+    font-weight: 700;
     line-height: var(--text-entry--line-height);
   }
 
@@ -493,47 +420,31 @@
   }
 
   /* --- 豆のフレーバー名 ---------------------------------------------------
-     色の帯やホイールの代わりに、味の名前そのものを色で組む。
-     1 語ずつ --color-flavor-* に色を渡す（flavorWordStyle() が輝度を補正した値を作る）。
-     ライトは地より十分暗く、ダークは十分明るい 2 組を持ち、モードで切り替える */
-  .flavor-notes {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-  }
-
-  /* 質感・酸の印象（Juicy · Clean …）。色を付けず、味の下に薄い墨で添える */
+     区切りの記号は置かず、語のあいだを空けて並べる */
   .flavor-words {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.05em 0.42em;
+    gap: 0 0.85em;
     font-size: var(--text-flavor);
-    font-weight: 600;
     line-height: var(--text-flavor--line-height);
     letter-spacing: var(--text-flavor--letter-spacing);
   }
 
-  /* 背景を文字の形に抜くので、色は背景の箱の中にしか付かない。行間を詰めたままだと
-     g や p の下が切れる。箱だけ広げ、同じぶんを負の余白で戻して並びは変えない */
-  .flavor-words__word {
-    margin: -0.1em -0.05em -0.2em;
-    padding: 0.1em 0.05em 0.2em;
-    background: linear-gradient(
-      90deg,
-      var(--color-flavor-from),
-      var(--color-flavor-to)
-    );
-    background-clip: text;
-    color: transparent;
+  /* 入力の表記ゆれ（tomato / Tomato）をそろえる */
+  .flavor-words > *::first-letter {
+    text-transform: uppercase;
   }
 
-  :root[data-theme="dark"] .flavor-words__word {
-    background: linear-gradient(
-      90deg,
-      var(--color-flavor-dark-from),
-      var(--color-flavor-dark-to)
-    );
-    background-clip: text;
+  /* --- 絵として組む国名 ---------------------------------------------------
+     箱の高さを大文字の高さ（0.7em）ちょうどにして、面の端にそろえられるように
+     する。読み上げは別の見出しに任せるので、使う側で aria-hidden にする。 */
+  .poster-word {
+    color: var(--color-letter);
+    font-weight: 700;
+    line-height: 0.7;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    user-select: none;
   }
 }
 

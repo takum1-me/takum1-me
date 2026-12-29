@@ -1,6 +1,6 @@
 ---
 /**
- * Lab の記事（A-1 グリッド）。
+ * Lab の記事。
  * 左の細い列に目次（本文の h2 から作る）を貼り付け、右の広い列に本文を組む。
  */
 import { getAllLabArticles, getLabArticleById } from "../../lib/microcms/lab";
@@ -45,27 +45,20 @@ const content = article.content.replace(
 
 <Layout title={article.title}>
   <Container size="frame" as="article">
-    <Grid class="article-grid">
-      <Cell col="1 / 4" href="/lab" class="article-back is-back">
-        <span class="grid-number">Lab</span>
-      </Cell>
-      <Cell col="4 / 13">
-        <div class="grid-tag">
-          <span class="grid-number">
-            {(article.category ?? []).map((tag) => `#${tag}`).join(" ")}
-          </span>
-          <time class="grid-number" datetime={article.publishedAt}>
+    <Grid last>
+      <Cell class="article-title">
+        <a class="link-row" href="/lab"><span class="link-title">Lab</span></a>
+        <h1>{article.title}</h1>
+        <p class="article-meta">
+          <time datetime={article.publishedAt}>
             {formatDotDate(article.publishedAt)}
           </time>
-        </div>
-      </Cell>
-
-      <Cell col={article.eyecatch ? "1 / 9" : "1 / 13"} class="article-title">
-        <h1 class="grid-title-l">{article.title}</h1>
+          {(article.category ?? []).map((tag) => <span>#{tag}</span>)}
+        </p>
       </Cell>
       {
         article.eyecatch && (
-          <Cell col="9 / 13" bleed class="article-eyecatch">
+          <Cell class="article-eyecatch">
             <img src={article.eyecatch.url} alt="" loading="lazy" />
           </Cell>
         )
@@ -80,7 +73,7 @@ const content = article.content.replace(
                 {toc.map((item) => (
                   <li>
                     <a class="link-row" href={`#${item.id}`}>
-                      <span>{item.text}</span>
+                      <span class="link-title">{item.text}</span>
                     </a>
                   </li>
                 ))}
@@ -93,65 +86,47 @@ const content = article.content.replace(
       <Cell col={toc.length > 0 ? "4 / 13" : "1 / 13"} class="article-body">
         <div class="prose" set:html={content} />
       </Cell>
-
-      <Cell col="1 / 13" href="/lab" class="article-back is-back">
-        <span class="grid-number">Back to Lab</span>
-      </Cell>
     </Grid>
   </Container>
 </Layout>
 
 <style>
-  .article-grid {
-    grid-auto-rows: auto;
+  .article-title h1 {
+    margin-block: var(--spacing-xs) var(--spacing-sm);
+    max-width: 48rem;
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
   }
 
-  .article-back {
-    justify-content: center;
-  }
-
-  .article-title {
-    padding-block: clamp(2rem, 5vw, 4rem) var(--spacing-cell);
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .article-eyecatch img {
-    flex: 1;
     width: 100%;
+    max-height: 24rem;
     object-fit: cover;
-  }
-
-  /* 目次を画面に貼り付けるため、マスのはみ出し隠しをこの列だけ外す */
-  .article-toc.article-toc {
-    overflow: visible;
   }
 
   .article-toc__inner {
     position: sticky;
-    top: calc(var(--header-height) + var(--spacing-cell));
+    top: calc(var(--header-height) + var(--spacing-lg));
   }
 
   .article-toc__list {
-    margin: var(--spacing-md) 0 0;
+    margin: var(--spacing-xs) 0 0;
     padding: 0;
     list-style: none;
   }
 
   .article-toc__list a {
-    display: flex;
-    gap: var(--spacing-md);
-    padding-block: var(--spacing-sm);
-    border-top: 1px solid var(--color-line-strong);
-    font-size: var(--text-body);
+    display: block;
+    padding-block: 0.25rem;
     line-height: 1.5;
-    transition: color var(--transition);
-  }
-
-  .article-toc__list a:hover {
-    color: var(--color-accent-strong);
-  }
-
-  .article-body {
-    padding-block: var(--spacing-xl) var(--spacing-3xl);
   }
 
   .article-body .prose {

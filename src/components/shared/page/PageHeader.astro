@@ -1,174 +1,90 @@
 ---
 /**
- * 全ページ共通のページ見出し（A-1 グリッド）。
- * 左の大きなマスに英単語（word）を巨大に組み、右にそのページの中身やリンクを積む。
- * 紹介文は公開ページには置かない（2026-12-30）。lead は開発用のページだけで使う。
- * links は関連ページへのリンク。1 つにつき 1 マスを使い、マス全体を押せるようにする。
- * side スロットには中身のマス（Cell）をそのまま入れ、数を sideRows で渡す。
- * aside スロットは導入文の下のマスに出す（補足の文など）。
- * title（和文）は画面には出さない。巨大な英単語で足り、和文の添え書きは
- * テンションが浮くため（2026-11-19）。見出しの読み上げにだけ使う。
- *
- * ルート自体が Grid なので、<Container size="frame"> の中で本文の Grid と
- * 並べると、境目の罫線は 1 本にまとまる。
+ * 全ページ共通のページ見出し。左にページ名（word）、右に関連ページへのリンクを
+ * 1 行で並べる。ページ名は巨大にしない。大きな文字は認知負荷が高い（2026-12-30）。
+ * 紹介文は公開ページには置かない（2026-12-30）。lead と aside は開発用のページだけ。
+ * title（和文）は word があるとき画面には出さず、見出しの読み上げにだけ使う。
  */
-import Grid from "../grid/Grid.astro";
-import Cell from "../grid/Cell.astro";
-
 export interface Props {
   /** 日本語の見出し。word があるときは画面に出さず、h1 の読み上げに添える */
   title: string;
-  /** マスいっぱいに組む英単語（"Works" など）。無いときは title を見出しにする */
+  /** ページ名の英単語（"Works" など）。無いときは title を見出しにする */
   word?: string;
   lead?: string;
-  /** 関連ページ。back を付けると矢印が左向きになる */
   links?: {
     label: string;
     href: string;
-    back?: boolean;
     /** 別タブで開く */
     external?: boolean;
   }[];
-  /** side スロットに入れたマスの数 */
-  sideRows?: number;
-  /**
-   * 見出しだけで 1 画面を埋めるページ向け。英単語をマスの高さいっぱいまで大きくする。
-   * 値はマスの幅に対する文字の大きさの上限（cqi。字数が少ないほど大きくできる）
-   */
-  fill?: number;
-  /** 見出しのマスを詰める（現場で 1 画面に収めたいページ向け） */
-  compact?: boolean;
 }
 
-const {
-  title,
-  word,
-  lead,
-  links = [],
-  sideRows = 0,
-  fill,
-  compact = false,
-} = Astro.props;
-// 下に伸びる字（g / j / p / q / y）があるときだけ、字面を罫線に寄せずに余白を残す
-const hasDescender = word ? /[gjpqy]/.test(word) : false;
-const hasAside = Astro.slots.has("aside");
-// 右に積むマスの数。左の見出しのマスは、この段数ぶん縦に伸ばす
-const sideCount = (lead ? 1 : 0) + sideRows + links.length + (hasAside ? 1 : 0);
-const hasSide = sideCount > 0;
+const { title, word, lead, links = [] } = Astro.props;
 ---
 
-<Grid as="header" class="page-header">
-  <Cell
-    col={hasSide ? "1 / 9" : "1 / 13"}
-    row={sideCount > 1 ? `span ${sideCount}` : "auto"}
-    fit={Boolean(word)}
-    class:list={[
-      "page-header__main",
-      { "is-compact": compact, "is-fill": fill },
-    ]}
-  >
-    {
-      word ? (
-        <h1
-          class:list={[
-            "grid-giant",
-            "page-header__word",
-            { "has-descender": hasDescender },
-          ]}
-          style={fill ? `--text-fill: ${fill}cqi` : undefined}
-        >
-          {word}
-          <span class="sr-only">（{title}）</span>
-        </h1>
-      ) : (
-        <h1 class="grid-title-l">{title}</h1>
-      )
-    }
-  </Cell>
-
+<header class="page-header">
+  <h1 class="page-header__word">
+    {word ?? title}
+    {word && <span class="sr-only">（{title}）</span>}
+  </h1>
+  <slot />
   {
-    lead && (
-      <Cell col="9 / 13">
-        <p class="grid-statement">{lead}</p>
-      </Cell>
+    links.length > 0 && (
+      <nav class="page-header__links" aria-label="関連ページ">
+        {links.map(({ label, href, external }) => (
+          <a
+            class="link-row"
+            href={href}
+            {...(external
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : {})}
+          >
+            <span class="link-title">{label}</span>
+          </a>
+        ))}
+      </nav>
     )
   }
-
-  <slot name="side" />
-
+  {lead && <p class="page-header__note">{lead}</p>}
   {
-    links.map(({ label, href, back, external }) => (
-      <Cell
-        col="9 / 13"
-        sp={links.length === 2 ? "span 1" : "span 2"}
-        href={href}
-        target={external ? "_blank" : undefined}
-        rel={external ? "noopener noreferrer" : undefined}
-        class:list={["page-header__link", { "is-back": back }]}
-      >
-        <span class="grid-title-l">{label}</span>
-      </Cell>
-    ))
-  }
-
-  {
-    hasAside && (
-      <Cell col="9 / 13" class="page-header__aside">
+    Astro.slots.has("aside") && (
+      <div class="page-header__note page-header__aside">
         <slot name="aside" />
-      </Cell>
+      </div>
     )
   }
-</Grid>
+</header>
 
 <style>
-  /* 巨大な英単語はマスの下端（罫線）に乗せる */
-  .page-header__main {
-    justify-content: flex-end;
-    min-height: clamp(12rem, 22vw, 20rem);
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-xs) 1.75rem;
+    padding: var(--spacing-sm) var(--page-pad) var(--spacing-md);
   }
 
-  .page-header__main.is-compact {
-    min-height: 0;
-  }
-
-  /* 巨大な英単語は字面の下端をマスの罫線に寄せる */
   .page-header__word {
-    margin-left: -0.04em;
-    margin-bottom: -0.04em;
+    margin-right: 0.75rem;
+    font-size: var(--text-page);
+    line-height: var(--text-page--line-height);
+    letter-spacing: var(--text-page--letter-spacing);
   }
 
-  /* 幅と高さの、先にいっぱいになるほうに字の大きさを合わせる */
-  .page-header__main.is-fill {
-    container-type: size;
+  .page-header__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs) 1.75rem;
+    margin-left: auto;
   }
 
-  .is-fill .page-header__word {
-    font-size: min(var(--text-fill), 100cqb / var(--text-giant--line-height));
-  }
-
-  /* g や y の下に伸びる部分はマスで切らずに見せる */
-  .page-header__word.has-descender {
-    margin-bottom: 0;
-    padding-bottom: 0.2em;
-  }
-
-  /* 文字をマスの下に置き、右上の矢印と離す */
-  .page-header__link {
-    justify-content: flex-end;
-  }
-
-  .page-header__aside {
-    justify-content: flex-end;
-    gap: var(--spacing-sm);
+  .page-header__note {
+    width: 100%;
   }
 
   @media (width <= 48rem) {
-    .page-header__main {
-      min-height: 10rem;
-    }
-
-    .page-header__link {
-      min-height: 7.5rem;
+    .page-header__links {
+      margin-left: 0;
     }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import Container from "../../../components/shared/layout/Container.astro";
+import PageHeader from "../../../components/shared/page/PageHeader.astro";
 import Grid from "../../../components/shared/grid/Grid.astro";
 import Cell from "../../../components/shared/grid/Cell.astro";
 import { getRoastLogs } from "../../../lib/roast-logs";
@@ -121,29 +122,22 @@ const description = [
 >
   <Container size="frame">
     {/* グラフが主役なので、見出しは 1 行に収める */}
-    <Grid as="header" class="batch-header">
-      <Cell col="1 / 13">
-        <div class="batch-header__row">
-          <h1 class="grid-title-m">{heading}</h1>
-          {
-            roastedAt && (
-              <p class="grid-title-m batch-header__date">{roastedAt}</p>
-            )
-          }
-          <nav class="batch-header__links" aria-label="関連ページ">
-            {bean && <a href={`/beans/${bean.id}`}>Bean</a>}
-            <a href="/beans/logs">Roast logs</a>
-          </nav>
-        </div>
-      </Cell>
-    </Grid>
+    <PageHeader
+      title={heading}
+      links={[
+        ...(bean ? [{ label: "Bean", href: `/beans/${bean.id}` }] : []),
+        { label: "Roast logs", href: "/beans/logs" },
+      ]}
+    >
+      {roastedAt && <p class="date">{roastedAt}</p>}
+    </PageHeader>
 
-    <Grid class="batch-grid">
+    <Grid tone="ground" last>
       {
         record.note && (
-          <Cell col="1 / 13">
+          <Cell>
             <h2 class="grid-heading">Note</h2>
-            <p class="note">{record.note}</p>
+            <p>{record.note}</p>
           </Cell>
         )
       }
@@ -169,55 +163,8 @@ const description = [
 </Layout>
 
 <style>
-  .batch-header {
-    grid-auto-rows: auto;
-  }
-
-  .batch-header__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--spacing-xs) var(--spacing-md);
-  }
-
-  .batch-header__date {
-    color: var(--color-ink-muted);
-  }
-
-  .batch-header__links {
-    display: flex;
-    gap: var(--spacing-md);
-    margin-left: auto;
-    font-size: var(--text-lead);
-  }
-
-  @media (width <= 48rem) {
-    .batch-header__links {
-      width: 100%;
-      margin-left: 0;
-    }
-  }
-
-  .batch-header a {
-    text-decoration: underline;
-    text-decoration-color: var(--color-line-strong);
-    text-underline-offset: 0.25em;
-    transition: color var(--transition);
-  }
-
-  .batch-header a:hover {
-    color: var(--color-accent);
-  }
-
-  .batch-grid {
-    grid-auto-rows: auto;
-  }
-
-  .note {
-    margin-top: var(--spacing-sm);
-    color: var(--color-ink-muted);
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
+  .date {
+    font-variant-numeric: tabular-nums;
   }
 
   .chart {
@@ -237,12 +184,7 @@ const description = [
     padding-block: var(--spacing-sm);
   }
 
-  .row + .row {
-    border-top: 1px solid var(--color-line-strong);
-  }
-
   .row dt {
-    color: var(--color-ink-muted);
     font-size: var(--text-lead);
   }
 

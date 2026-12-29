@@ -40,43 +40,22 @@ try {
   console.error("Error fetching Note articles:", error);
   noteArticles = [];
 }
-
-// 最新の 1 本は見出しの横に出し、残りをページ送りの対象にする
-const [latest, ...rest] = noteArticles;
 ---
 
 <Layout title="Blog">
   <Container size="frame">
-    <PageHeader word="Blog" title="書いたもの" sideRows={latest ? 1 : 0}>
-      {
-        latest && (
-          <Cell
-            slot="side"
-            col="9 / 13"
-            spread
-            href={latest.link}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <div class="grid-tag">
-              <span class="grid-number">{formatDotDate(latest.pubDate)}</span>
-            </div>
-            <p class="grid-title-m blog-latest__title">{latest.title}</p>
-          </Cell>
-        )
-      }
-    </PageHeader>
+    <PageHeader word="Blog" title="書いたもの" />
 
     {
       noteArticles.length === 0 ? (
-        <Grid>
+        <Grid last>
           <Cell>
-            <p class="blog-empty">記事を読み込めませんでした。</p>
+            <p>記事を読み込めませんでした。</p>
           </Cell>
         </Grid>
       ) : (
-        <Grid class="blog-grid">
-          {rest.map((article) => (
+        <Grid class="blog-grid" last>
+          {noteArticles.map((article) => (
             <Cell
               col="span 3"
               href={article.link}
@@ -84,18 +63,16 @@ const [latest, ...rest] = noteArticles;
               rel="noopener noreferrer"
               class="blog-card-cell"
             >
-              <div class="grid-tag">
-                <span class="grid-number">
+              {article.thumbnail && (
+                <div class="blog-card__thumb">
+                  <img src={article.thumbnail} alt="" loading="lazy" />
+                </div>
+              )}
+              <div>
+                <p class="blog-card__title link-title">{article.title}</p>
+                <time class="grid-number" datetime={article.pubDate}>
                   {formatDotDate(article.pubDate)}
-                </span>
-              </div>
-              <div class="blog-card__body">
-                {article.thumbnail && (
-                  <div class="blog-card__thumb">
-                    <img src={article.thumbnail} alt="" loading="lazy" />
-                  </div>
-                )}
-                <p class="blog-card__title">{article.title}</p>
+                </time>
               </div>
             </Cell>
           ))}
@@ -122,34 +99,18 @@ const [latest, ...rest] = noteArticles;
 </Layout>
 
 <style>
-  .blog-empty {
-    color: var(--color-ink-muted);
-  }
-
-  .blog-latest__title {
-    line-height: 1.35;
-  }
-
-  /* マスは中身の高さに合わせる */
-  .blog-grid {
-    grid-auto-rows: auto;
-  }
-
   .blog-card-cell {
-    gap: var(--spacing-sm);
+    gap: 0.75rem;
   }
 
   .blog-card__title {
-    font-size: var(--text-entry);
-    font-weight: 600;
-    line-height: var(--text-entry--line-height);
+    font-weight: 700;
+    line-height: 1.5;
   }
 
   .blog-card__thumb {
     aspect-ratio: 16 / 9;
-    margin-bottom: var(--spacing-sm);
     overflow: hidden;
-    border: 1px solid var(--color-rule);
   }
 
   .blog-card__thumb img {
@@ -159,30 +120,20 @@ const [latest, ...rest] = noteArticles;
   }
 
   .pagination__inner {
+    justify-content: flex-start;
     align-items: center;
-  }
-
-  /* 4 列で並ぶ幅では余白を詰める。右上の矢印の位置も一緒に動く */
-  @media (width >= 48rem) {
-    .blog-card-cell {
-      --spacing-cell: var(--spacing-lg);
-    }
   }
 
   @media (width <= 47.9375rem) {
     /* スマホは画像を左に小さく置き、1 件を低くする */
-    .blog-card__body {
+    .blog-card-cell {
       display: grid;
       grid-template-columns: 7.5rem minmax(0, 1fr);
-      gap: var(--spacing-md);
+      gap: 1rem;
       align-items: start;
     }
 
-    .blog-card__thumb {
-      margin-bottom: 0;
-    }
-
-    .blog-card__title:only-child {
+    .blog-card-cell > :only-child {
       grid-column: 1 / -1;
     }
 

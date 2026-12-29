@@ -40,19 +40,19 @@ const formatDate = (dateString: string) => {
 
 <Layout title={title}>
   <Container size="frame">
-    <Grid class="article-grid">
+    <Grid last>
       <Cell>
-        <Container size="wide" class="blog-layout">
+        <div class="blog-layout">
           <article class="article">
-            <a class="article__back" href="/blog">
-              <span aria-hidden="true">←</span> Blog
+            <a class="link-row" href="/blog">
+              <span class="link-title">Blog</span>
             </a>
 
             <header class="article__header">
+              <h1 class="article__title">{title}</h1>
               <p class="article__meta">
                 <time datetime={publishedAt}>{formatDate(publishedAt)}</time>
               </p>
-              <h1 class="article__title">{title}</h1>
             </header>
 
             {
@@ -72,55 +72,32 @@ const formatDate = (dateString: string) => {
           <div class="blog-layout__toc">
             <BlogToc client:only="react" />
           </div>
-        </Container>
+        </div>
       </Cell>
     </Grid>
   </Container>
 </Layout>
 
 <style>
-  .article-grid {
-    grid-auto-rows: auto;
-  }
-
   .blog-layout {
     display: grid;
     grid-template-columns: minmax(0, var(--container-prose)) minmax(0, 15rem);
-    justify-content: center;
+    justify-content: space-between;
     gap: clamp(2rem, 6vw, 4.5rem);
     align-items: start;
-    padding-block: var(--spacing-xl) var(--spacing-3xl);
-  }
-
-  .article__back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--color-ink-muted);
-    font-size: var(--text-lead);
-    transition: color var(--transition);
-  }
-
-  .article__back:hover {
-    color: var(--color-accent-strong);
   }
 
   .article__header {
-    margin-block: var(--spacing-xl) var(--spacing-lg);
-    padding-bottom: var(--spacing-lg);
-    border-bottom: 1px solid var(--color-line-strong);
+    margin-block: var(--spacing-xs) var(--spacing-xl);
   }
 
   .article__meta {
-    margin-bottom: 0.85rem;
-    color: var(--color-ink-muted);
-    font-size: var(--text-lead);
     font-variant-numeric: tabular-nums;
   }
 
   .article__title {
     font-size: var(--text-h1);
-    font-weight: 600;
+    font-weight: 700;
     line-height: var(--text-h1--line-height);
     letter-spacing: var(--text-h1--letter-spacing);
   }
@@ -129,7 +106,6 @@ const formatDate = (dateString: string) => {
     width: 100%;
     height: auto;
     margin-bottom: var(--spacing-xl);
-    border-radius: var(--radius-md);
   }
 
   @media (width <= 64rem) {

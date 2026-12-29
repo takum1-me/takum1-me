@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Container from "../components/shared/layout/Container.astro";
-import BeansHeader from "../components/features/beans/BeansHeader.astro";
 import { BeansShowcase } from "../components/features/beans";
 import { getAllBeans, sortBeansForDisplay } from "../lib/microcms/beans-list";
 import { getRoastLogLinksByBean } from "../lib/roast-logs";
@@ -12,8 +11,6 @@ const roastLogs = getRoastLogLinksByBean();
 
 <Layout title="Beans" description="takum1 が焙煎している豆の一覧です。">
   <Container size="frame">
-    <BeansHeader />
-
     <BeansShowcase beans={sorted} roastLogs={roastLogs} client:load />
   </Container>
 </Layout>

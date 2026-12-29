@@ -1,8 +1,8 @@
 ---
 /**
- * Works の 1 マス（A-1 グリッド）。
+ * Works の 1 件。
  * 画像はデザイン作品なら microCMS の写真、それ以外はリンク先の OGP 画像。
- * マス全体をリンクにしつつ、GitHub へのリンクは別に押せるようにする。
+ * 全体をリンクにしつつ、GitHub へのリンクは別に押せるようにする。
  */
 import Cell from "../../shared/grid/Cell.astro";
 import { fetchThumbnailFromOGP } from "../../../lib/ogp";
@@ -29,58 +29,41 @@ if (genre === "design" && photos && photos.length > 0) {
 }
 ---
 
-<Cell col={col} class:list={["work", "is-link", { "is-external": isExternal }]}>
-  <a
-    class="grid-title-m work__link"
-    href={url}
-    {...isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {}}
-  >
-    {title}
-  </a>
-
+<Cell col={col} class="work is-link">
   <div class="work__thumb">
     {imageUrl && <img src={imageUrl} alt="" loading="lazy" />}
   </div>
 
-  {subtitle && <p class="work__subtitle">{subtitle}</p>}
-
-  {
-    githubUrl && (
-      <a
-        class="text-link work__github"
-        href={githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        GitHub
-      </a>
-    )
-  }
+  <div>
+    <a
+      class="grid-title-m work__link link-title"
+      href={url}
+      {...isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {}}
+    >
+      {title}
+    </a>
+    {subtitle && <p class="work__subtitle">{subtitle}</p>}
+    {
+      githubUrl && (
+        <a
+          class="text-link work__github"
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+      )
+    }
+  </div>
 </Cell>
 
 <style>
   .work {
-    gap: var(--spacing-md);
-    transition: background-color var(--transition);
+    gap: 0.75rem;
   }
 
-  .work:hover {
-    background: var(--color-bg-subtle);
-  }
-
-  /* 4 列で並ぶ幅では余白を詰める。右上の矢印の位置も一緒に動く */
-  @media (width > 48rem) {
-    .work {
-      --spacing-cell: var(--spacing-lg);
-    }
-  }
-
-  /* 右上の矢印と重ならないように空ける */
-  .work__link {
-    padding-right: var(--spacing-xl);
-  }
-
-  /* タイトルのリンクをマス全体に広げる */
+  /* タイトルのリンクを全体に広げる */
   .work__link::after {
     content: "";
     position: absolute;
@@ -90,28 +73,12 @@ if (genre === "design" && photos && photos.length > 0) {
   .work__github {
     position: relative;
     z-index: 1;
-    align-self: flex-start;
-    margin-top: auto;
-    font-size: var(--text-entry);
-    transition: color var(--transition);
-  }
-
-  .work__github:hover {
-    color: var(--color-accent-strong);
   }
 
   .work__thumb {
-    display: flex;
-    align-items: flex-end;
     aspect-ratio: 16 / 9;
-    padding: var(--spacing-md);
     overflow: hidden;
     background: var(--color-bg-subtle);
-    border: 1px solid var(--color-rule);
-  }
-
-  .work__thumb:has(img) {
-    padding: 0;
   }
 
   .work__thumb img {
@@ -121,8 +88,7 @@ if (genre === "design" && photos && photos.length > 0) {
   }
 
   .work__subtitle {
-    color: var(--color-ink-muted);
-    font-size: var(--text-entry);
+    margin-top: var(--spacing-xs);
     line-height: var(--text-entry--line-height);
   }
 </style>

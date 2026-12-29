@@ -1,4 +1,4 @@
-/* 罫線グリッドのヘッダー（A-1）。外枠は Container の frame と同じ幅で止める */
+/* ヘッダー。地はページと同じ砂色で、線は引かない */
 
 .site-header {
   position: fixed;
@@ -6,7 +6,6 @@
   z-index: 100;
   height: var(--header-height);
   background: var(--color-bg);
-  border-bottom: 1px solid var(--color-rule);
 }
 
 .site-header__inner {
@@ -15,45 +14,35 @@
   /* ドロワーより手前に置いて、開いた状態でも閉じるボタンを押せるようにする */
   z-index: 2;
   display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  width: min(100%, var(--container-frame));
+  align-items: center;
+  gap: 1.25rem;
   height: 100%;
-  margin-inline: auto;
+  padding-inline: var(--page-pad);
   background: var(--color-bg);
-  border-inline: 1px solid var(--color-rule);
 }
 
 .site-header__brand {
-  display: flex;
-  align-items: center;
-  padding-inline: var(--spacing-cell);
-  color: var(--color-ink);
-  font-family: var(--font-serif);
-  font-size: var(--text-h2);
+  margin-right: auto;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1;
-  transition: color var(--transition);
-}
-
-.site-header__brand:hover {
-  color: var(--color-accent-strong);
 }
 
 /* --- ナビゲーション ---------------------------------------------------- */
 
 .site-header__nav {
   display: flex;
-
-  /* 下の 12 カラムのグリッドと同じ割りにして、縦の罫線をそろえる。
-     項目は 1 つ 1 カラム、右端のアイコンは 2 つで 1 カラム。
-     +1px はグリッドの列のあいだの罫線のぶん */
-  width: calc((100% + 1px) * 5 / 12);
-  margin-left: auto;
+  gap: 2rem;
+  margin-right: 0.75rem;
 }
 
 .site-header__actions {
   display: flex;
-  width: calc((100% + 1px) / 12);
+  align-items: center;
+  gap: 0.5rem;
+
+  /* アイコンの絵の右端を、本文の右端にそろえる */
+  margin-right: -0.625rem;
 }
 
 /* --- アイコンのボタン（カッピングタイマー、配色の切り替え）-------------- */
@@ -62,47 +51,35 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1 1 0;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0;
   background: none;
   border: 0;
-  border-left: 1px solid var(--color-rule);
   color: var(--color-ink);
   cursor: pointer;
-  transition: background-color var(--transition);
 }
 
-.site-header__icon:hover {
-  background: var(--color-bg-subtle);
+.site-header__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2;
 }
 
 .header-link {
-  display: flex;
-  align-items: center;
-  border-left: 1px solid var(--color-rule);
   color: var(--color-ink);
-  font-size: var(--text-small);
-  font-weight: 600;
-  line-height: 1;
-  transition:
-    background-color var(--transition),
-    color var(--transition);
+  font-size: var(--text-body);
+  line-height: 2.5;
 }
 
 .header-link:hover {
-  background: var(--color-bg-subtle);
-}
-
-/* 現在地は墨のベタにせず、下線で示す */
-.header-link[aria-current="page"] {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.35em;
 }
 
-.site-header__nav .header-link {
-  flex: 1 1 0;
-  justify-content: center;
+.header-link[aria-current="page"] {
+  font-weight: 700;
 }
 
 /* --- メニューボタン（スマホ）------------------------------------------- */
@@ -111,21 +88,20 @@
   display: none;
   align-items: center;
   gap: var(--spacing-sm);
-  padding-inline: var(--spacing-cell);
+  height: 2.5rem;
+  padding-inline: 0.625rem;
   background: none;
   border: 0;
-  border-left: 1px solid var(--color-rule);
   color: var(--color-ink);
   font-family: inherit;
-  font-size: var(--text-small);
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
 }
 
 .toggle-icon {
   display: inline-block;
-  font-size: var(--text-body);
   line-height: 1;
   transition: transform var(--transition);
 }
@@ -141,6 +117,8 @@
   inset: var(--header-height) 0 0;
   display: flex;
   flex-direction: column;
+  gap: 2rem;
+  padding: var(--spacing-lg) var(--page-pad);
   background: var(--color-bg);
   transform: translateY(-0.5rem);
   opacity: 0%;
@@ -163,37 +141,18 @@
 }
 
 .site-header__drawer-nav .header-link {
-  padding: var(--spacing-lg) var(--spacing-cell);
-  border-left: 0;
-  border-bottom: 1px solid var(--color-rule);
-  font-family: var(--font-serif);
-  font-size: var(--text-title-m);
-  font-weight: 600;
-  letter-spacing: var(--text-title-m--letter-spacing);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.7;
 }
 
 .site-header__drawer-sns {
   display: flex;
-  border-bottom: 1px solid var(--color-rule);
+  gap: var(--spacing-xl);
 }
 
 .site-header__drawer-sns a {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  padding: var(--spacing-lg) 0;
-  border-right: 1px solid var(--color-rule);
-  transition:
-    background-color var(--transition),
-    color var(--transition);
-}
-
-.site-header__drawer-sns a:hover {
-  background: var(--color-bg-subtle);
-}
-
-.site-header__drawer-sns a:last-child {
-  border-right: 0;
+  padding-block: var(--spacing-sm);
 }
 
 body.has-menu-open {
@@ -205,29 +164,17 @@ body.has-menu-open {
     display: none;
   }
 
-  .site-header__actions {
-    width: auto;
-  }
-
-  .site-header__icon {
-    flex: none;
-    width: 3.25rem;
-  }
-
   .site-header__toggle {
     display: flex;
+  }
+
+  .site-header__actions {
+    gap: 0;
   }
 }
 
 @media (width > 48rem) {
   .site-header__drawer {
     display: none;
-  }
-}
-
-/* いちばん狭い画面でメニューボタンがはみ出さないようにする */
-@media (width <= 22rem) {
-  .site-header__icon {
-    width: 2.5rem;
   }
 }
