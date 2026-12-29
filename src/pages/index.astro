@@ -1,27 +1,31 @@
 ---
 /**
- * トップページ（A-1 グリッド）。
- * 書いたもの、直前に焼いた豆、つくったものを 1 画面に収める。
- * 名前はヘッダーにあるので、大きくくり返さない（2026-12-30）。
- * 写真・曲は載せない（2026-12-25）。
+ * トップページ。1 枚のポスターとして 1 画面に収める（2026-12-30）。
+ * 直前に焼いた豆の国名を絵にし、その焙煎カーブで画面を上下に分ける。
+ * 上の砂色に豆、下の墨に名前・SNS・つくったもの・書いたものを載せる。
+ * 写真・曲・自己紹介の文は載せない。
  */
 import Layout from "../layouts/Layout.astro";
 import { formatDotDate } from "../lib/utils/dot-date";
-import Container from "../components/shared/layout/Container.astro";
-import Grid from "../components/shared/grid/Grid.astro";
-import Cell from "../components/shared/grid/Cell.astro";
 import {
   getAllBeans,
   sortBeansForDisplay,
   beanPath,
+  toArray,
   type Bean,
 } from "../lib/microcms/beans-list";
+import { countryLabel, processLabel } from "../data/bean-meta";
+import { SNS_LINKS } from "../data/site-links";
 import { fetchNoteRSS, type NoteArticle } from "../lib/note-rss";
 import { getDisplayWorks, type DisplayWork } from "../lib/works";
 import { getRoastLogs } from "../lib/roast-logs";
-import { buildRoastCurveSvg } from "../lib/utils/roast-chart";
 import { beanRoasts } from "../lib/utils/bean-roasts";
-import { flavorField } from "../lib/utils/flavor-words";
+import { withoutCountry, withoutProcess } from "../lib/utils/bean-name";
+import { posterWordEm } from "../lib/utils/poster-word";
+import {
+  buildRoastCurve,
+  type RoastCurvePoint,
+} from "../lib/utils/roast-curve";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
 // --- データ ---------------------------------------------------------------
@@ -53,16 +57,83 @@ const latestRoast = getRoastLogs().find(
 const roasting =
   availableBeans.get(latestRoast?.beanId ?? "") ??
   sortBeansForDisplay(beans)[0];
-const roastedOn = formatDotDate(latestRoast?.roastedAt);
 const roastingRoasts = roasting ? beanRoasts(roasting) : [];
 // トップは 1 マスなので、いちばん浅い焙煎度の味だけを出す
 const roastingNotes = (roastingRoasts[0]?.notes ?? []).filter(
   (note) => note.kind === "flavor",
 );
-const field = flavorField(roastingNotes);
 
-// 左の列いっぱいに並べる。低い画面とスマホでは CSS で減らす
-const LIST_MAX = 10;
+/** 国名は絵として大きく出すので、名前からは外す。精製も豆のページに任せる */
+const country = roasting
+  ? countryLabel(toArray(roasting.country)[0] ?? "").label
+  : "";
+const beanName = roasting
+  ? withoutProcess(
+      withoutCountry(roasting.name, country),
+      toArray(roasting.process).map(processLabel),
+    )
+  : "";
+
+// --- 焙煎カーブ -----------------------------------------------------------
+// 画面の端から端まで通し、上を砂色、下を墨の面に分ける。
+// 縦の位置は CSS の --page-curve-top / --page-curve-height で決めるので、ここでは
+// 0（いちばん高い温度）〜1（いちばん低い温度）の割合だけを持つ
+
+/** 画面の幅を割る数 */
+const CURVE_STEPS = 96;
+
+const roastCurve = latestRoast
+  ? buildRoastCurve(latestRoast.log, { batchId: latestRoast.batchId })
+  : null;
+const curve = smoothFall(roastCurve?.points ?? []);
+
+/** 折れ線の角が見えないようにならし、縦を 0〜1 いっぱいに広げる */
+function smoothFall(points: RoastCurvePoint[]): RoastCurvePoint[] {
+  // ログが無いときは、まんなかで水平に分ける
+  if (points.length < 2)
+    return [
+      { x: 0, y: 0.5 },
+      { x: 1, y: 0.5 },
+    ];
+  // 記録の間隔はそろっていないので、等間隔に取り直してからならす
+  const start = points[0]?.x ?? 0;
+  const end = points[points.length - 1]?.x ?? 1;
+  let ys = Array.from({ length: CURVE_STEPS + 1 }, (_, i) => {
+    const x = start + ((end - start) * i) / CURVE_STEPS;
+    const next = Math.max(
+      1,
+      points.findIndex((point) => point.x >= x),
+    );
+    const a = points[next - 1] ?? { x: 0, y: 0 };
+    const b = points[next] ?? a;
+    return b.x === a.x ? b.y : a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
+  });
+  for (let pass = 0; pass < 24; pass += 1) {
+    ys = ys.map((y, i) => {
+      // 両端は外側へまっすぐ延ばしたものとして扱い、折れ目を作らない
+      const before = ys[i - 1] ?? 2 * y - (ys[i + 1] ?? y);
+      const after = ys[i + 1] ?? 2 * y - (ys[i - 1] ?? y);
+      return (before + 2 * y + after) / 4;
+    });
+  }
+  const low = Math.min(...ys);
+  const range = Math.max(...ys) - low || 1;
+  return ys.map((y, i) => ({ x: i / CURVE_STEPS, y: 1 - (y - low) / range }));
+}
+
+const round = (value: number) => Math.round(value * 1e4) / 1e4;
+const linePoints = curve
+  .map(({ x, y }) => `${round(x * 100)},${round(y * 100)}`)
+  .join(" ");
+const groundClip = `polygon(${curve
+  .map(
+    ({ x, y }) =>
+      `${round(x * 100)}% calc(var(--page-curve-top) + var(--page-curve-height) * ${round(y)})`,
+  )
+  .join(", ")}, 100% 100%, 0 100%)`;
+
+// 低い画面とスマホでは CSS で減らす
+const LIST_MAX = 9;
 const latestArticles = articles.slice(0, LIST_MAX);
 
 // 自分でつくったもの。このサイト自身は、いま見ているページなので出さない
@@ -72,234 +143,366 @@ const personalWorks = works
   .slice(0, 4);
 ---
 
-<Layout title="takum1.me">
-  <Container size="frame">
-    <Grid class="top-grid">
-      <h1 class="sr-only">takum1</h1>
+<Layout title="takum1.me" hideFooter>
+  <div class="top" style={`--page-word-em: ${posterWordEm(country)}`}>
+    {
+      roasting && (
+        <div class="top__sky">
+          <p class="top__word poster-word" aria-hidden="true">
+            {[...country.toUpperCase()].map((letter) => (
+              <span>{letter}</span>
+            ))}
+          </p>
+          <a class="top__bean link-row" href={beanPath(roasting)}>
+            <h2
+              class:list={[
+                "top__name link-title",
+                { "is-long": beanName.length > 10 },
+              ]}
+            >
+              <span class="sr-only">{country}</span>
+              {beanName}
+            </h2>
+            <FlavorWords notes={roastingNotes} max={3} class="top__flavors" />
+          </a>
+        </div>
+      )
+    }
 
-      <!-- 直前に焼いた豆。右上の横長のマス -->
+    <!-- カーブより下の墨の面。国名と豆の名前をもう一度重ね、カーブを境に色を反転させる -->
+    <div
+      class="top__ground tone-ground"
+      style={`clip-path: ${groundClip}`}
+      aria-hidden="true"
+    >
       {
         roasting && (
-          <Cell
-            col="7 / 13"
-            row="1 / 2"
-            spread
-            href={beanPath(roasting)}
-            class="top-roast flavor-field"
-            style={field && `--color-flavor-field: ${field}`}
-          >
-            <div>
-              <h2 class="grid-title-l">{roasting.name}</h2>
-              {roastedOn && <p class="top-roast__date">Roasted {roastedOn}</p>}
+          <>
+            <p class="top__word poster-word">
+              {[...country.toUpperCase()].map((letter) => (
+                <span>{letter}</span>
+              ))}
+            </p>
+            <div class="top__bean">
+              <p
+                class:list={["top__name", { "is-long": beanName.length > 10 }]}
+              >
+                {beanName}
+              </p>
+              <FlavorWords notes={roastingNotes} max={3} class="top__flavors" />
             </div>
-            <FlavorWords notes={roastingNotes} max={3} />
-            {latestRoast && (
-              <div
-                class="top-roast__curve"
-                set:html={buildRoastCurveSvg(
-                  latestRoast.log,
-                  `${roasting.name} roast log`,
-                )}
-              />
-            )}
-          </Cell>
+          </>
         )
       }
+    </div>
+    {
+      roastCurve && (
+        <svg
+          class="top__curve"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline points={linePoints} />
+        </svg>
+      )
+    }
 
-      <!-- つくったもの。行がマスの高さを等分し、数が少なくても空きを残さない -->
-      <Cell col="7 / 13" row="2 / 3">
-        <div class="grid-tag top-rule">
-          <h2 class="grid-heading">Works</h2>
-          <a class="grid-label text-link" href="/works">All</a>
-        </div>
-        <ul class="top-works">
-          {
-            personalWorks.map((work) => (
-              <li>
+    <div class="top__info tone-ground">
+      <section class="top__me">
+        <h1 class="top__takum1">takum1</h1>
+        <dl class="top__rows">
+          <dt class="grid-heading">Links</dt>
+          <dd>
+            {
+              SNS_LINKS.map((sns) => (
                 <a
-                  class="top-work link-row"
-                  href={work.url}
+                  class="link-row"
+                  href={sns.href}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="top-work__title">{work.title}</span>
+                  <span class="link-title">{sns.short}</span>
                 </a>
-              </li>
-            ))
+              ))
+            }
+          </dd>
+          {
+            personalWorks.length > 0 && (
+              <>
+                <dt class="grid-heading">Works</dt>
+                <dd>
+                  {personalWorks.map((work) => (
+                    <a
+                      class="link-row"
+                      href={work.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span class="link-title">{work.title}</span>
+                    </a>
+                  ))}
+                </dd>
+              </>
+            )
           }
-        </ul>
-      </Cell>
+        </dl>
+      </section>
 
-      <!-- 書いたもの -->
-      <Cell col="1 / 7" row="1 / 3">
-        <div class="grid-tag top-rule">
-          <h2 class="grid-heading">Writing</h2>
-          <a class="grid-label text-link" href="/blog">All</a>
-        </div>
-        <ul class="top-list">
+      <section class="top__writing">
+        <h2 class="grid-heading">Writing</h2>
+        <ul class="top__posts">
           {
             latestArticles.map((article) => (
               <li>
                 <a
-                  class="top-post link-row"
+                  class="top__post link-row"
                   href={article.link}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="grid-number top-post__date">
+                  <span class="top__date">
                     {formatDotDate(article.pubDate)}
                   </span>
-                  <span class="grid-entry">{article.title}</span>
+                  <span class="link-title">{article.title}</span>
                 </a>
               </li>
             ))
           }
         </ul>
-      </Cell>
-    </Grid>
-  </Container>
+      </section>
+    </div>
+  </div>
 </Layout>
 
 <style>
-  /* --- 1 画面に収める --------------------------------------------------- */
+  /* 画面いっぱいの 1 枚。国名は幅いっぱいまで広げるが、低い画面では高さで
+     止め、足りない幅は字間を均等に開けて埋める */
+  .top {
+    --page-word-top: 3.25rem;
+    --page-word-size: min(102vw / var(--page-word-em), 50svh);
+    --page-word-height: calc(var(--page-word-size) * 0.7);
+    --page-curve-top: calc(
+      var(--page-word-top) + var(--page-word-height) * 0.38
+    );
+    --page-curve-height: calc(100% - var(--page-curve-top) - 12.25rem);
 
-  /* 左は Writing、右は上に豆・下に Works。高さの余りは豆のマスが受け持つ */
-  .top-grid {
-    grid-template-rows: 1fr auto;
-    grid-auto-rows: auto;
-  }
-
-  /* --- 直前に焼いた豆 ------------------------------------------------------- */
-
-  .top-roast {
-    isolation: isolate;
-    gap: var(--spacing-lg);
-  }
-
-  /* 焙煎のカーブはマスいっぱいに敷き、文字をその上に重ねる */
-  .top-roast__curve {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
-
-  /* 名前が主役。焙煎日は味と同じ大きさにそろえる */
-  .top-roast__date {
-    margin-top: var(--spacing-sm);
-    font-size: var(--text-flavor);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-  }
-
-  /* --- つくったもの ------------------------------------------------------- */
-
-  .top-works {
+    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    justify-content: flex-end;
+    min-height: calc(100svh - var(--header-height));
+    overflow: hidden;
   }
 
-  /* 行がマスの高さを等分し、下に空きを残さない */
-  .top-works li,
-  .top-list li {
+  .top__sky,
+  .top__ground {
+    position: absolute;
+    inset: 0;
+  }
+
+  .top__ground,
+  .top__curve {
+    pointer-events: none;
+  }
+
+  .top__curve {
+    position: absolute;
+    inset: var(--page-curve-top) 0 auto;
+    width: 100%;
+    height: var(--page-curve-height);
+    overflow: visible;
+  }
+
+  .top__curve polyline {
+    fill: none;
+    stroke: var(--color-brick);
+    stroke-width: 7;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .top__word {
+    position: absolute;
+    top: var(--page-word-top);
+
+    /* 左右の端の字を少しだけ断ち切る */
+    inset-inline: calc(var(--page-word-size) * -0.05);
     display: flex;
-    flex: 1;
+    justify-content: space-between;
+    font-size: var(--page-word-size);
+    letter-spacing: 0;
+    white-space: pre;
   }
 
-  .top-works li + li {
-    border-top: 1px solid var(--color-rule);
+  .top__bean {
+    position: absolute;
+    top: calc(var(--page-word-top) + var(--page-word-height) + 1.5svh);
+    left: var(--page-pad);
   }
 
-  .top-work {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    padding-block: 0.5rem;
-  }
-
-  /* 豆の名前と張り合わないよう、一段小さく組む */
-  .top-work__title {
-    font-size: var(--text-flavor);
-    font-weight: 600;
-    line-height: 1.2;
+  .top__name {
+    color: var(--color-brick);
+    font-size: clamp(2.5rem, 7.1svh, 4rem);
+    font-weight: 700;
+    line-height: 1.15;
     letter-spacing: -0.02em;
   }
 
-  .top-work:hover {
-    color: var(--color-accent-strong);
+  .top__name.is-long {
+    max-width: 24rem;
+    font-size: 1.75rem;
   }
 
-  /* --- 書いたもの ------------------------------------------------------- */
-
-  .top-rule {
-    padding-bottom: var(--spacing-sm);
-    border-bottom: 1px solid var(--color-rule);
+  .top__ground .top__name {
+    color: inherit;
   }
 
-  .top-list {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+  /* 文字だけの層。地の墨は .top__ground が敷いているので透かす */
+  .top__info {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    padding: 0 var(--page-pad) 2rem;
+    background: none;
+    pointer-events: none;
+  }
+
+  .top__info a {
+    min-width: 1.5rem;
+    pointer-events: auto;
+  }
+
+  .top__takum1 {
+    margin-bottom: 0.875rem;
+    font-size: 5.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .top__rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.25rem 1.75rem;
+    align-items: baseline;
     margin: 0;
+  }
+
+  .top__rows dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin: 0;
+  }
+
+  .top__posts {
+    margin: 0.25rem 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .top-list li + li {
-    border-top: 1px solid var(--color-rule);
-  }
-
-  @media (width <= 48rem) {
-    .top-list li:nth-child(n + 6) {
-      display: none;
-    }
-  }
-
-  @media (width > 48rem) and (height < 50rem) {
-    .top-list li:nth-child(n + 8) {
-      display: none;
-    }
-  }
-
-  .top-post {
+  .top__post {
     display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--spacing-lg);
-    padding-block: 0.625rem;
-    transition: color var(--transition);
+    padding-block: 0.25rem;
+    line-height: 1.5;
   }
 
-  .top-post:hover {
-    color: var(--color-accent-strong);
-  }
-
-  .top-post__date {
+  .top__date {
     flex: none;
-    width: 6.5rem;
+    width: 7rem;
+    font-variant-numeric: tabular-nums;
   }
 
+  /* 低い画面では、豆の名前がカーブに掛からないよう全体を少し詰める */
+  @media (width > 48rem) and (height < 54rem) {
+    .top {
+      --page-word-top: 1rem;
+      --page-word-size: min(102vw / var(--page-word-em), 46svh);
+      --page-curve-top: calc(
+        var(--page-word-top) + var(--page-word-height) * 0.5
+      );
+      --page-curve-height: calc(100% - var(--page-curve-top) - 9.5rem);
+    }
+
+    .top__takum1 {
+      margin-bottom: 0.5rem;
+      font-size: 4rem;
+    }
+
+    .top__info {
+      padding-bottom: 1.5rem;
+    }
+  }
+
+  /* 低い画面では、カーブの右側に届かない数まで減らす */
+  @media (width > 48rem) and (height < 52rem) {
+    .top__posts li:nth-child(n + 8) {
+      display: none;
+    }
+  }
+
+  @media (width > 48rem) and (height < 44rem) {
+    .top__posts li:nth-child(n + 6) {
+      display: none;
+    }
+  }
+
+  /* --- スマホ: 絵を上に置き、情報は下の墨の面に縦に並べる --------------- */
   @media (width <= 48rem) {
-    .top-grid {
-      grid-template-rows: none;
+    .top {
+      --page-word-top: 1rem;
+      --page-word-size: calc(102vw / var(--page-word-em));
+      --page-curve-top: calc(
+        var(--page-word-top) + var(--page-word-height) * 0.85
+      );
+      --page-curve-height: 18rem;
+
+      min-height: 0;
+      padding-top: calc(var(--page-curve-top) + var(--page-curve-height));
     }
 
-    .top-roast {
-      min-height: 14rem;
+    .top__curve polyline {
+      stroke-width: 5;
     }
 
-    .top-work {
-      padding-block: 0.625rem;
+    .top__bean {
+      top: calc(var(--page-word-top) + var(--page-word-height) + 1rem);
     }
 
-    .top-post {
+    .top__name {
+      font-size: 2.5rem;
+    }
+
+    /* 右へ伸びるカーブに掛からないよう、味は縦に並べる */
+    .top__flavors {
       flex-direction: column;
-      align-items: flex-start;
-      gap: var(--spacing-xs);
+    }
+
+    .top__info {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      padding-top: 1.5rem;
+      padding-bottom: 3rem;
+    }
+
+    .top__takum1 {
+      font-size: 4rem;
+    }
+
+    .top__rows {
+      column-gap: 1.25rem;
+    }
+
+    .top__rows dd {
+      column-gap: 1.25rem;
+    }
+
+    .top__date {
+      width: 6.5rem;
     }
   }
 </style>

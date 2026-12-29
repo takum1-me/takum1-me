@@ -1,150 +1,113 @@
-/* 焙煎豆リスト（A-1 グリッド）。
-   PageHeader のグリッドの直下に続く 12 カラムの罫線グリッドとして組む。
-   React の島に包まれるので、Grid.astro の「重ねたら上辺を消す」が
-   効かない。上辺の罫線はここで外しておく。 */
+/* 焙煎豆リスト。国ごとの帯を画面の端から端まで敷く。
+   国名は帯の底にそろえ、豆の名前を右の列に並べる。 */
 
 .wrapper {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(var(--page-rows, 1), auto) 1fr;
-  gap: 1px;
-  background: var(--color-rule);
-  border: 1px solid var(--color-rule);
-  border-top: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.cell {
-  min-width: 0;
-  padding: var(--spacing-cell);
-  background: var(--color-bg);
-}
+/* ---- 見出しと絞り込み ---- */
 
-.label {
-  font-size: var(--text-label);
-  font-weight: var(--text-label--font-weight);
-  line-height: var(--text-label--line-height);
-  letter-spacing: var(--text-label--letter-spacing);
-}
-
-/* ---- 絞り込み ---- */
-
-.filters {
+/* PageHeader.astro と同じ組み。国の絞り込みもページ名と同じ行に置く */
+.header {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-sm) var(--spacing-xl);
-  grid-column: 1 / -1;
-  padding-block: var(--spacing-lg);
+  align-items: baseline;
+  gap: 0 1.75rem;
+  padding: var(--spacing-sm) var(--page-pad) var(--spacing-md);
+}
+
+.title {
+  margin-right: 0.75rem;
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+}
+
+.filters,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.links {
+  margin-left: auto;
+  line-height: 2;
 }
 
 .filter {
   padding: 0;
   background: none;
   border: 0;
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
   font-family: inherit;
-  font-size: var(--text-lead);
-  font-weight: 600;
-  line-height: 1.6;
+  font-size: var(--text-body);
+  line-height: 2;
   cursor: pointer;
-  transition: color var(--transition);
 }
 
 .filter:hover {
-  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .filter[aria-pressed="true"] {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
-}
-
-.filter--stock {
-  margin-left: auto;
+  font-weight: 700;
 }
 
 .empty {
-  grid-column: 1 / -1;
-  color: var(--color-ink-muted);
-  font-size: var(--text-lead);
+  padding: var(--spacing-xl) var(--page-pad);
 }
 
-/* ---- カード ---- */
+/* ---- 国の帯 ---- */
 
-/* 右上の矢印の札（global.css の .link-card）を載せるので relative にする */
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  grid-column: span 4;
-  min-width: 0;
-  background: var(--color-bg);
-  transition: background-color var(--transition);
-}
-
-.card:hover {
-  background: var(--color-bg-subtle);
-}
-
-.filler {
-  grid-column: span 4;
+/* 余った高さは、豆の数に応じて帯どうしで分け合う */
+.band {
+  display: grid;
+  flex: var(--cell-rows) 0 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.375rem var(--page-pad) 0;
+  overflow: hidden;
   background: var(--color-bg);
 }
 
-/* 絞り込んで件数が減ったとき、カードを伸ばさずに下の余りを受け持つ。
-   余りが無いときは高さ 1px になり、上の罫線を隠して二重線を防ぐ */
-.rest {
-  position: relative;
-  grid-column: 1 / -1;
-  min-height: 1px;
-  margin-top: -1px;
-  background: var(--color-bg);
+.band--mid {
+  background: var(--color-band);
 }
 
-.rest::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: clamp(0px, (100% - 1px) * 999, 1px);
-  background: var(--color-rule);
+/* 左端の字を少しだけ断ち切り、帯の底に立たせる */
+.word {
+  align-self: end;
+  margin-left: calc(var(--page-pad) * -1 - 0.5rem);
+  font-size: min(47vw / var(--page-word-em), 15rem);
 }
 
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  padding: var(--spacing-cell);
+.list {
+  display: grid;
+  gap: 0.75rem;
+  align-self: center;
+  margin: 0;
+  padding: 0 0 1.375rem;
+  list-style: none;
 }
 
-/* 在庫切れの豆にだけ出す。札やベタにはせず、文字だけで示す */
-.status {
-  color: var(--color-ink-faint);
+/* 1 か国に絞り込んだときは、背の高い帯の底で国名と並べる */
+.band:only-of-type .list {
+  align-self: end;
 }
 
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
+.bean {
+  display: block;
 }
 
-/* 右上の矢印の札と重ならないように空ける */
-.heading > :first-child {
-  padding-right: var(--spacing-xl);
-}
-
-/* 味の名前はカードの下に寄せる */
-.flavors {
-  margin-top: auto;
-}
-
-/* 名前がカードの主役。味はこれより小さく組む */
+/* 名前が主役。味はこれより小さく組む */
 .name {
-  font-size: clamp(1.375rem, 1.7vw, 1.625rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: var(--text-title-m--letter-spacing);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 /* ---- モーダル ---- */
@@ -157,7 +120,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-lg);
-  background: rgb(42 37 33 / 55%);
+  background: rgb(26 25 22 / 62%);
   animation: fade 0.22s ease;
 }
 
@@ -172,12 +135,13 @@
 }
 
 .modal {
+  --spacing-modal: clamp(1.25rem, 4vw, 2.5rem);
+
   position: relative;
   width: min(44rem, 100%);
   max-height: 88vh;
   overflow-y: auto;
   background: var(--color-bg);
-  border: 1px solid var(--color-rule);
 }
 
 .close {
@@ -185,22 +149,19 @@
   top: 0;
   right: 0;
   z-index: 2;
-  height: 3rem;
-  padding-inline: var(--spacing-cell);
+  height: 4rem;
+  padding-inline: var(--spacing-modal);
   background: var(--color-bg);
   border: 0;
-  border-bottom: 1px solid var(--color-rule);
-  border-left: 1px solid var(--color-rule);
   color: var(--color-ink);
   font-family: inherit;
+  font-size: var(--text-body);
   cursor: pointer;
-  transition:
-    background-color var(--transition),
-    color var(--transition);
 }
 
 .close:hover {
-  background: var(--color-bg-subtle);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .modal-inner {
@@ -212,32 +173,29 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  padding: var(--spacing-xl) var(--spacing-cell) var(--spacing-cell);
+  padding: var(--spacing-xl) var(--spacing-modal) var(--spacing-lg);
   padding-right: 7rem;
-  border-bottom: 1px solid var(--color-rule);
 }
 
 .modal-name {
   font-size: var(--text-title-l);
-  font-weight: 600;
+  font-weight: 700;
   line-height: var(--text-title-l--line-height);
   letter-spacing: var(--text-title-l--letter-spacing);
 }
 
 .explanation {
-  padding: var(--spacing-cell);
-  border-bottom: 1px solid var(--color-rule);
+  padding: 0 var(--spacing-modal) var(--spacing-xl);
   font-size: var(--text-lead);
   line-height: var(--text-lead--line-height);
 }
 
 .block {
-  padding: var(--spacing-cell);
-  border-bottom: 1px solid var(--color-rule);
+  padding: 0 var(--spacing-modal) var(--spacing-xl);
 }
 
 .block-title {
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
 }
 
 .specs {
@@ -249,7 +207,6 @@
   align-items: baseline;
   gap: var(--spacing-lg);
   padding-block: var(--spacing-sm);
-  border-top: 1px solid var(--color-rule);
 }
 
 .spec-label {
@@ -275,20 +232,20 @@
   justify-content: space-between;
   gap: var(--spacing-xs) var(--spacing-md);
   padding-block: var(--spacing-sm);
-  border-top: 1px solid var(--color-rule);
   font-size: var(--text-lead);
   transition: color var(--transition);
 }
 
 .log-link:hover {
-  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .modal-foot {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-cell);
+  padding: 0 var(--spacing-modal) var(--spacing-xl);
   color: var(--color-ink-muted);
   font-size: var(--text-lead);
 }
@@ -301,37 +258,41 @@
 }
 
 @media (width <= 48rem) {
-  .wrapper {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-auto-rows: auto;
-    align-content: stretch;
-  }
-
-  .card {
-    grid-column: 1 / -1;
-  }
-
-  .filler,
-  .rest {
-    display: none;
-  }
-
   .filters {
-    column-gap: var(--spacing-lg);
+    order: 1;
+    width: 100%;
+    gap: 0 1.25rem;
+  }
+
+  .links {
+    gap: 0 1.25rem;
+    margin-left: 0;
+  }
+
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-top: 1.5rem;
+  }
+
+  /* 国名を見出しとして上に置く。底にそろえるのは PC だけ */
+  .word {
+    order: -1;
+    margin-left: calc(var(--page-pad) * -1 - 0.25rem);
+    font-size: min(98vw / var(--page-word-em), 7rem);
+  }
+
+  .list {
+    align-self: start;
+    padding-bottom: 2rem;
+  }
+
+  .name {
+    font-size: 1.5rem;
   }
 
   .modal-head {
-    padding-right: var(--spacing-cell);
-    padding-top: 3.5rem;
-  }
-
-  .spec-row {
-    flex-direction: column;
-    gap: var(--spacing-xs);
-  }
-
-  .spec-label {
-    flex: none;
+    padding-right: var(--spacing-modal);
+    padding-top: 4rem;
   }
 }

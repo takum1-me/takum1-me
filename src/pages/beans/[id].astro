@@ -1,7 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Container from "../../components/shared/layout/Container.astro";
-import BeansHeader from "../../components/features/beans/BeansHeader.astro";
 import { BeansShowcase } from "../../components/features/beans";
 import {
   getAllBeans,
@@ -50,8 +49,6 @@ const summary =
   og={{ type: "article", title: `${bean.name} - Beans - takum1.me` }}
 >
   <Container size="frame">
-    <BeansHeader />
-
     <BeansShowcase
       beans={beans}
       initialBeanId={bean.id}

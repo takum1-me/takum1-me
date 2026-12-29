@@ -7,6 +7,8 @@ export interface Props {
   title?: string;
   description?: string;
   hideHeader?: boolean;
+  /** フッターを出さない（1 画面で完結するトップだけ） */
+  hideFooter?: boolean;
   og?: {
     type?: string;
     title?: string;
@@ -34,6 +36,7 @@ const {
   title,
   description,
   hideHeader = false,
+  hideFooter = false,
   og,
   jsonld,
 } = Astro.props;
@@ -142,6 +145,6 @@ const jsonldStringfy = JSON.stringify({
     <main class="site-main">
       <slot />
     </main>
-    <Footer />
+    {!hideFooter && <Footer />}
   </body>
 </html>

@@ -4,7 +4,7 @@
  * ページ側で margin-left / max-width を持たせないこと。
  */
 export interface Props {
-  /** frame: 罫線グリッド用。ガターを持たずに端まで伸び、90rem で止まる */
+  /** frame: 面を画面の端まで敷くページ用。中身の幅は --page-pad で止める */
   size?: "prose" | "page" | "wide" | "full" | "frame";
   as?: "div" | "section" | "article" | "main" | "header" | "footer" | "nav";
   class?: string;
@@ -49,7 +49,7 @@ const {
   /* Tailwind の .container ユーティリティがブレークポイントごとに max-width を
      付けるので、ここで外しておかないと 80rem で止まる */
   .container--frame {
-    width: min(100%, var(--container-frame));
+    width: 100%;
     max-width: none;
   }
 </style>

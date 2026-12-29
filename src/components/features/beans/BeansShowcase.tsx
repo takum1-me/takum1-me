@@ -7,7 +7,8 @@ import {
   mergeRoastNotes,
   type BeanRoast,
 } from "../../../lib/utils/bean-roasts";
-import { flavorField, flavorWordColors } from "../../../lib/utils/flavor-words";
+import { withoutCountry } from "../../../lib/utils/bean-name";
+import { posterWordEm } from "../../../lib/utils/poster-word";
 import {
   countryLabel,
   processLabel,
@@ -29,42 +30,26 @@ function formatLogDate(iso: string | undefined): string {
   });
 }
 
-/**
- * 味の名前を 1 語ずつ色で組む（global.css の .flavor-words）。
- * 色の帯やドットの代わりに、名前そのものに色を入れる。質感・酸の印象の語
- * （kind = "texture"）は同じ大きさのまま、色を付けずに続ける。
- * Astro 側の FlavorWords.astro と同じ組み方。
- */
+/** 味の名前を並べる。Astro 側の FlavorWords.astro と同じ組み方 */
 function FlavorWords({
   notes,
   max,
-  className,
 }: {
   notes: FlavorColor[];
-  /** 色を付ける味の語の上限（質感の語は数えない） */
+  /** 味の語の上限（質感の語は数えない） */
   max?: number;
-  className?: string;
 }) {
-  const flavors = notes.filter((n) => n.kind === "flavor").slice(0, max);
-  const textures = notes.filter((n) => n.kind === "texture");
-  if (flavors.length === 0 && textures.length === 0) return null;
+  const words = [
+    ...notes.filter((n) => n.kind === "flavor").slice(0, max),
+    ...notes.filter((n) => n.kind === "texture"),
+  ];
+  if (words.length === 0) return null;
   return (
-    <div className={`flavor-notes${className ? ` ${className}` : ""}`}>
-      <p className="flavor-words">
-        {flavors.map((n, i) => (
-          <span
-            key={`${n.label}-${i}`}
-            className="flavor-words__word"
-            style={flavorWordColors(n.colors) as React.CSSProperties}
-          >
-            {n.label}
-          </span>
-        ))}
-        {textures.map((n) => (
-          <span key={n.label}>{n.label}</span>
-        ))}
-      </p>
-    </div>
+    <p className="flavor-words">
+      {words.map((n, i) => (
+        <span key={`${n.label}-${i}`}>{n.label}</span>
+      ))}
+    </p>
   );
 }
 
@@ -157,11 +142,7 @@ function BeanModal({
       aria-label={bean.name}
     >
       <div className={styles.modal}>
-        <button
-          className={`${styles.close} ${styles.label}`}
-          onClick={onClose}
-          aria-label="閉じる"
-        >
+        <button className={styles.close} onClick={onClose} aria-label="閉じる">
           Close ×
         </button>
 
@@ -223,10 +204,18 @@ function BeanModal({
   );
 }
 
-function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
+/** 帯の中の 1 件。国名は帯に大きく出ているので、名前からは外す */
+function BeanRow({
+  view,
+  country,
+  onOpen,
+}: {
+  view: BeanView;
+  country: string;
+  onOpen: () => void;
+}) {
   const { bean } = view;
-  // カードでは焙煎度をまとめて味を 3 つまで。豆によって高さが変わらない
-  // ようにするため。焙煎度・質感・焙煎度ごとの味は豆を開くと見られる
+  // 焙煎度をまとめて味を 3 つまで。焙煎度・質感・焙煎度ごとの味は豆を開くと見られる
   const notes = mergeRoastNotes(view.roasts).filter((n) => n.kind === "flavor");
   // リンクとして扱えるように <a>。通常クリックはモーダルを開き、
   // 修飾キー・中クリックはブラウザに任せて別タブで開けるようにする。
@@ -238,27 +227,28 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
   };
 
   return (
-    <a
-      className={`${styles.card} link-card flavor-field`}
-      style={
-        { "--color-flavor-field": flavorField(notes) } as React.CSSProperties
-      }
-      href={beanPath(bean)}
-      onClick={onClick}
-    >
-      <div className={styles.body}>
-        <div className={styles.heading}>
-          <h3 className={styles.name}>{bean.name}</h3>
-          {!bean.isAvailable && (
-            <p className={`${styles.name} ${styles.status}`}>{SOLD_OUT}</p>
-          )}
-        </div>
-
-        <FlavorWords notes={notes} max={3} className={styles.flavors} />
-      </div>
-    </a>
+    <li>
+      <a
+        className={`${styles.bean} link-row`}
+        href={beanPath(bean)}
+        onClick={onClick}
+      >
+        <h3 className={`${styles.name} link-title`}>
+          <span className="sr-only">{country} </span>
+          {withoutCountry(bean.name, country)}
+        </h3>
+        {!bean.isAvailable && <p>{SOLD_OUT}</p>}
+        <FlavorWords notes={notes} max={3} />
+      </a>
+    </li>
   );
 }
+
+/** 国の無い豆（ブレンドなど）をまとめる帯の名前 */
+const NO_COUNTRY = "Blend";
+
+/** 帯の地。フッターが墨なので、いちばん下の帯から上へ順に使う */
+const TONES = [styles["band--mid"], "tone-ground", "", "tone-ground"];
 
 /** /beans/<id> で直接開いたときの URL に戻す（一覧は /beans） */
 const LIST_PATH = "/beans";
@@ -323,6 +313,16 @@ export default function BeansShowcase({
     [views, country, inStockOnly],
   );
 
+  /** 国ごとの帯。国の並びは絞り込みのボタンと同じ */
+  const bands = useMemo(() => {
+    const byCountry = new Map<string, BeanView[]>();
+    for (const view of filtered) {
+      const key = country ?? view.countries[0]?.label ?? NO_COUNTRY;
+      byCountry.set(key, [...(byCountry.get(key) ?? []), view]);
+    }
+    return [...byCountry].sort(([a], [b]) => a.localeCompare(b));
+  }, [filtered, country]);
+
   const openView = useMemo(
     () => views.find((v) => v.bean.id === openId) ?? null,
     [views, openId],
@@ -337,82 +337,96 @@ export default function BeansShowcase({
   if (beans.length === 0) {
     return (
       <div className={styles.wrapper}>
-        <p className={`${styles.cell} ${styles.empty}`}>まだ豆がありません。</p>
+        <p className={styles.empty}>まだ豆がありません。</p>
       </div>
     );
   }
 
   const hasFilters = countries.length > 1 || hasSoldOut;
-  // 3 列の最終行が欠けたとき、罫線の地色がのぞかないよう埋め草のマスで塞ぐ
-  const fillerCount = (3 - (filtered.length % 3)) % 3;
 
   return (
-    <div
-      className={styles.wrapper}
-      style={
-        {
-          // 余った高さは最後の .rest だけが受け持つ。1 行目は絞り込みのボタン
-          "--page-rows":
-            Number(hasFilters) + Math.ceil(filtered.length / 3) || 1,
-        } as React.CSSProperties
-      }
-    >
-      {hasFilters && (
-        <div
-          className={`${styles.cell} ${styles.filters}`}
-          role="group"
-          aria-label="国で絞り込む"
-        >
-          <button
-            className={styles.filter}
-            aria-pressed={country === null}
-            onClick={() => setCountry(null)}
-            type="button"
+    <div className={styles.wrapper}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>
+          Beans<span className="sr-only">（焙煎豆リスト）</span>
+        </h1>
+        {hasFilters && (
+          <div
+            className={styles.filters}
+            role="group"
+            aria-label="国で絞り込む"
           >
-            All
-          </button>
-          {countries.map((label) => (
             <button
-              key={label}
               className={styles.filter}
-              aria-pressed={country === label}
-              onClick={() => setCountry(country === label ? null : label)}
+              aria-pressed={country === null}
+              onClick={() => setCountry(null)}
               type="button"
             >
-              {label}
+              All
             </button>
-          ))}
-          {hasSoldOut && (
-            <button
-              className={`${styles.filter} ${styles["filter--stock"]}`}
-              aria-pressed={inStockOnly}
-              onClick={() => setInStockOnly(!inStockOnly)}
-              type="button"
-            >
-              In stock
-            </button>
-          )}
-        </div>
-      )}
+            {countries.map((label) => (
+              <button
+                key={label}
+                className={styles.filter}
+                aria-pressed={country === label}
+                onClick={() => setCountry(country === label ? null : label)}
+                type="button"
+              >
+                {label}
+              </button>
+            ))}
+            {hasSoldOut && (
+              <button
+                className={styles.filter}
+                aria-pressed={inStockOnly}
+                onClick={() => setInStockOnly(!inStockOnly)}
+                type="button"
+              >
+                In stock
+              </button>
+            )}
+          </div>
+        )}
+        <nav className={styles.links} aria-label="関連ページ">
+          <a className="link-row" href="/beans/logs">
+            <span className="link-title">Roast logs</span>
+          </a>
+          <a className="link-row" href="/cupping">
+            <span className="link-title">Cupping timer</span>
+          </a>
+        </nav>
+      </header>
 
       {filtered.length === 0 ? (
-        <p className={`${styles.cell} ${styles.empty}`}>
-          条件に合う豆はありません。
-        </p>
+        <p className={styles.empty}>条件に合う豆はありません。</p>
       ) : (
-        <>
-          {filtered.map((view) => (
-            <BeanCard
-              key={view.bean.id}
-              view={view}
-              onOpen={() => open(view.bean.id)}
-            />
-          ))}
-          {Array.from({ length: fillerCount }, (_, i) => (
-            <div key={`filler-${i}`} className={styles.filler} />
-          ))}
-          <div className={styles.rest} />
-        </>
+        bands.map(([label, items], i) => (
+          <section
+            key={label}
+            className={`${styles.band} ${TONES[(bands.length - 1 - i) % TONES.length] ?? ""}`}
+            style={
+              {
+                "--page-word-em": posterWordEm(label),
+                "--cell-rows": items.length,
+              } as React.CSSProperties
+            }
+          >
+            <h2 className="sr-only">{label}</h2>
+            <p className={`${styles.word} poster-word`} aria-hidden="true">
+              {label.toUpperCase()}
+            </p>
+            <ul className={styles.list}>
+              {items.map((view) => (
+                <BeanRow
+                  key={view.bean.id}
+                  view={view}
+                  country={label}
+                  onOpen={() => open(view.bean.id)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       {openView && (

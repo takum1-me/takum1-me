@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Container from "../components/shared/layout/Container.astro";
-import GridRest from "../components/shared/grid/GridRest.astro";
 import PageHeader from "../components/shared/page/PageHeader.astro";
 import SectionHeading from "../components/shared/page/SectionHeading.astro";
 import Grid from "../components/shared/grid/Grid.astro";
@@ -46,18 +45,17 @@ const groups = [
     <PageHeader
       word="Works"
       title="つくったもの"
-      columns={4}
       links={[{ label: "GitHub", href: GITHUB_URL, external: true }]}
     />
 
     {
-      groups.map((group) => (
-        <Grid as="section" class="works-grid">
+      groups.map((group, i) => (
+        <Grid as="section" last={i === groups.length - 1}>
           {/* 種類が 1 つだけのときは、分ける見出しがいらない */}
           {groups.length === 1 ? (
             <h2 class="sr-only">{group.label}</h2>
           ) : (
-            <Cell col="1 / 13" class="works-heading">
+            <Cell col="1 / 13">
               <h2 class="grid-heading">{group.label}</h2>
             </Cell>
           )}
@@ -72,16 +70,9 @@ const groups = [
               photos={work.photos}
             />
           ))}
-          {group.works.length % 4 > 0 && (
-            <Cell
-              col={`span ${(4 - (group.works.length % 4)) * 3}`}
-              class="works-filler"
-            />
-          )}
         </Grid>
       ))
     }
-    <GridRest />
   </Container>
 
   {
@@ -138,17 +129,6 @@ const groups = [
     padding-block: clamp(2rem, 5vw, 3.25rem);
   }
 
-  /* 見出しの行まで最小の行高で伸ばさないよう、行の高さは中身に任せる */
-  .works-grid {
-    grid-auto-rows: auto;
-  }
-
-  @media (width <= 48rem) {
-    .works-filler {
-      display: none;
-    }
-  }
-
   .wheel-lead {
     max-width: 38rem;
     margin-bottom: var(--spacing-lg);
@@ -161,8 +141,6 @@ const groups = [
     max-width: 37.5rem;
     margin-inline: auto;
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
     overflow: hidden;
   }
 

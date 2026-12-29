@@ -1,39 +1,30 @@
 ---
 /**
- * Grid.astro の 1 マス。
+ * Grid.astro の 1 まとまり。枠も地の色も持たない。
  *
  * col / row は PC（12 カラム）での grid-column / grid-row、
  * sp はスマホ（2 カラム）での grid-column。既定は全幅（span 2）。
- * マスの地は全て同じ色（2026-11-19 にベタ面の tone をやめた）。
+ * リンクにするときは、見出しに .link-title を付けると乗せたとき下線が出る。
  */
 export interface Props {
   col?: string;
   row?: string;
   sp?: string;
-  /** 上下に要素を振り分ける（ラベルを上、本文を下に置くマス向け） */
-  spread?: boolean;
-  /** 余白なしで中身を端まで敷く（写真など） */
-  bleed?: boolean;
   as?: "div" | "section" | "article" | "a" | "header" | "nav" | "figure";
   href?: string;
   target?: string;
   rel?: string;
+  id?: string;
   class?: string;
-  /** CSS 変数を渡すとき用。マスの配置と一緒に出す */
-  style?: string;
 }
 
 const {
   col = "1 / -1",
   row = "auto",
   sp = "span 2",
-  spread = false,
-  bleed = false,
   as,
   href,
-  target,
   class: className,
-  style,
   ...rest
 } = Astro.props;
 
@@ -43,19 +34,9 @@ const placement = `--cell-col: ${col}; --cell-row: ${row}; --cell-sp: ${sp};`;
 
 <!-- 動的タグなので rest（呼び出し元の data-astro-cid-*）を必ず渡す -->
 <Tag
-  class:list={[
-    "cell",
-    {
-      "is-spread": spread,
-      "is-bleed": bleed,
-      "is-link": href,
-      "is-external": href && target === "_blank",
-    },
-    className,
-  ]}
-  style={[placement, style].filter(Boolean).join(" ")}
+  class:list={["cell", { "is-link": href }, className]}
+  style={placement}
   href={href}
-  target={target}
   {...rest}
 >
   <slot />
@@ -67,29 +48,8 @@ const placement = `--cell-col: ${col}; --cell-row: ${row}; --cell-sp: ${sp};`;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: var(--spacing-cell);
-    overflow: hidden;
-    background: var(--color-bg);
-    color: var(--color-ink);
     grid-column: var(--cell-col);
     grid-row: var(--cell-row);
-  }
-
-  .is-spread {
-    justify-content: space-between;
-    gap: var(--spacing-lg);
-  }
-
-  .is-bleed {
-    padding: 0;
-  }
-
-  .is-link {
-    transition: background-color var(--transition);
-  }
-
-  .is-link:hover {
-    background: var(--color-bg-subtle);
   }
 
   @media (width <= 48rem) {

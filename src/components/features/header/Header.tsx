@@ -74,7 +74,7 @@ function ThemeToggle() {
 }
 
 /**
- * 罫線グリッドのヘッダー（A-1）。現在地のナビは墨のベタで示す。
+ * サイトのヘッダー。現在地のナビは太字で示す。
  * スマホではメニューボタンからドロワーを開く。
  */
 export default function Header({

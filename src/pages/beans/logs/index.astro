@@ -10,7 +10,7 @@ import { getAllBeans } from "../../../lib/microcms/beans-list";
 
 /**
  * 焙煎ログの一覧。豆名と焙煎日を主役にし、手元の豆と照らし合わせられるようにする。
- * ログ番号はこちら側の管理用なので、焙煎機などと同じ大きさで添えるだけにする。
+ * ログ番号はこちら側の管理用なので、焙煎機と並べて添えるだけにする。
  * 検索は静的 HTML に対する行フィルタなので、JS が無くても全件は読める。
  */
 const logs = getRoastLogs();
@@ -66,59 +66,56 @@ const beanFilters = [...beanCounts.entries()]
     <PageHeader
       word="Logs"
       title="焙煎ログ"
-      links={[{ label: "Beans", href: "/beans", back: true }]}
+      links={[{ label: "Beans", href: "/beans" }]}
     />
 
-    <Grid class="logs-grid">
+    <div class="tools">
       {
         beanFilters.length > 1 && (
-          <Cell col="1 / 9" class="beans" id="bean-filters">
-            <h2 class="grid-heading">Filter</h2>
-            <div class="chips">
+          <div
+            class="chips"
+            id="bean-filters"
+            role="group"
+            aria-label="豆で絞り込む"
+          >
+            <button
+              type="button"
+              class="chip"
+              data-bean="all"
+              aria-pressed="true"
+            >
+              All
+            </button>
+            {beanFilters.map((filter) => (
               <button
                 type="button"
                 class="chip"
-                data-bean="all"
-                aria-pressed="true"
+                data-bean={filter.key}
+                aria-pressed="false"
               >
-                All
+                {filter.label}
               </button>
-              {beanFilters.map((filter) => (
-                <button
-                  type="button"
-                  class="chip"
-                  data-bean={filter.key}
-                  aria-pressed="false"
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
-          </Cell>
+            ))}
+          </div>
         )
       }
+      <label class="search">
+        <span class="sr-only">Search</span>
+        <input
+          type="search"
+          id="log-search"
+          placeholder="Search"
+          autocomplete="off"
+        />
+      </label>
+      <p id="log-count" class="sr-only" aria-live="polite">
+        {rows.length}
+        {rows.length === 1 ? "log" : "logs"}
+      </p>
+    </div>
 
-      <Cell
-        col={beanFilters.length > 1 ? "9 / 13" : "1 / 13"}
-        spread
-        class="tools"
-      >
-        <label class="search">
-          <span class="grid-heading">Search</span>
-          <input
-            type="search"
-            id="log-search"
-            placeholder="Bean / date / roaster / log no."
-            autocomplete="off"
-          />
-        </label>
-        <p class="count" id="log-count">
-          {rows.length}
-          {rows.length === 1 ? "log" : "logs"}
-        </p>
-      </Cell>
-
-      <Cell col="1 / 13" class="logs-cell">
+    <Grid tone="ground" last>
+      <Cell>
         <div class="logs-head" aria-hidden="true">
           <span>Bean</span>
           <span>Roasted</span>
@@ -145,11 +142,12 @@ const beanFilters = [...beanCounts.entries()]
                     href={`/beans/logs/${row.batchId}`}
                   >
                     <span class="logs__main">
-                      <span class="logs__bean">{row.bean ?? "Unlinked"}</span>
+                      <span class="logs__bean link-title">
+                        {row.bean ?? "Unlinked"}
+                      </span>
                       <span class="logs__meta">
-                        {[row.roaster, logNumber(row.batchId)]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {row.roaster && <span>{row.roaster}</span>}
+                        <span>{logNumber(row.batchId)}</span>
                       </span>
                     </span>
                     <span class="logs__date">{row.date}</span>
@@ -245,65 +243,58 @@ const beanFilters = [...beanCounts.entries()]
 </script>
 
 <style>
-  .logs-grid {
-    grid-auto-rows: auto;
-  }
+  /* --- 絞り込みと検索 ---------------------------------------------------- */
 
-  /* --- 絞り込み ---------------------------------------------------------- */
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--spacing-md) var(--spacing-2xl);
+    padding: 0 var(--page-pad) var(--spacing-lg);
+  }
 
   .chips {
     display: flex;
+    flex: 1;
     flex-wrap: wrap;
-    margin-top: var(--spacing-md);
-    border-top: 1px solid var(--color-rule);
-    border-left: 1px solid var(--color-rule);
+    gap: 0 1.75rem;
   }
 
   .chip {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm) var(--spacing-md);
-    background: var(--color-bg);
+    padding: 0;
+    background: none;
     border: 0;
-    border-right: 1px solid var(--color-rule);
-    border-bottom: 1px solid var(--color-rule);
     color: var(--color-ink);
     font-family: inherit;
-    font-size: var(--text-number);
+    font-size: var(--text-body);
+    line-height: 2;
+    text-align: left;
     cursor: pointer;
-    transition:
-      background-color var(--transition),
-      color var(--transition);
   }
 
   .chip:hover {
-    background: var(--color-bg-subtle);
-  }
-
-  .chip[aria-pressed="true"] {
-    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
 
-  /* --- 検索 ------------------------------------------------------------- */
+  .chip[aria-pressed="true"] {
+    font-weight: 700;
+  }
 
   .search {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
+    width: 14rem;
   }
 
   .search input {
     width: 100%;
-    padding: var(--spacing-sm) 0;
+    padding: 0.25rem 0;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid var(--color-rule);
+    border-bottom: 2px solid var(--color-ink);
     color: var(--color-ink);
     font: inherit;
-    font-size: var(--text-lead);
+    line-height: 1.5;
   }
 
   .search input::placeholder {
@@ -311,8 +302,8 @@ const beanFilters = [...beanCounts.entries()]
   }
 
   .search input:focus-visible {
-    border-color: var(--color-accent);
     outline: none;
+    background: var(--color-bg-subtle);
   }
 
   /* --- 一覧 -------------------------------------------------------------- */
@@ -320,23 +311,13 @@ const beanFilters = [...beanCounts.entries()]
   .logs-head,
   .logs__link {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem auto;
+    grid-template-columns: minmax(0, 1fr) 7rem auto;
     gap: var(--spacing-lg);
     align-items: baseline;
   }
 
-  .count {
-    font-size: var(--text-lead);
-  }
-
   .logs-head {
-    color: var(--color-ink-muted);
-    font-size: var(--text-number);
-
-    /* 行末の矢印のぶんを空けて、下の行と列を揃える */
-    padding-right: 2rem;
     padding-bottom: var(--spacing-sm);
-    border-bottom: 1px solid var(--color-rule);
   }
 
   .logs {
@@ -345,17 +326,8 @@ const beanFilters = [...beanCounts.entries()]
     list-style: none;
   }
 
-  .logs__item + .logs__item {
-    border-top: 1px solid var(--color-line-strong);
-  }
-
   .logs__link {
-    padding-block: var(--spacing-md);
-    transition: background-color var(--transition);
-  }
-
-  .logs__link:hover {
-    background: var(--color-bg-subtle);
+    padding-block: 0.625rem;
   }
 
   .logs__date {
@@ -366,18 +338,19 @@ const beanFilters = [...beanCounts.entries()]
   .logs__main {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
     min-width: 0;
   }
 
   .logs__bean {
-    font-size: var(--text-lead);
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
   }
 
   .logs__meta {
-    color: var(--color-ink-muted);
-    font-size: var(--text-lead);
+    display: flex;
+    gap: 0 1.25rem;
+    line-height: 1.5;
   }
 
   /* 見出しと値の左端を揃える。桁数がほぼ同じ値ばかりなので、右寄せにしなくても
