@@ -101,6 +101,12 @@ function toView(bean: Bean): BeanView {
 const roastLabels = (view: BeanView) =>
   view.roasts.flatMap((r) => r.label ?? []);
 
+/** 豆の名前にもう入っている語を落とす。同じことを 2 度書かないため */
+const notInName = (bean: Bean, labels: string[]) =>
+  labels.filter(
+    (label) => !bean.name.toLowerCase().includes(label.toLowerCase()),
+  );
+
 /** 味を焙煎度ごとに並べる。焙煎度が 1 つの豆では見出しを付けずに味だけ出す */
 function RoastFlavors({ roasts }: { roasts: BeanRoast[] }) {
   if (roasts.length === 1) return <FlavorWords notes={roasts[0].notes} />;
@@ -174,9 +180,13 @@ function BeanModal({
           <div className={styles["modal-head"]}>
             <div className={styles["modal-head-main"]}>
               <span className={`${styles.label} ${styles.genre}`}>
-                {[...view.countries.map((c) => c.label), ...view.genres]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {[
+                  ...notInName(
+                    bean,
+                    view.countries.map((c) => c.label),
+                  ),
+                  ...view.genres,
+                ].join(" · ")}
               </span>
               <h2 className={styles["modal-name"]}>{bean.name}</h2>
             </div>
@@ -252,12 +262,11 @@ function BeanModal({
 
 function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
   const { bean } = view;
-  // 産地と精製は名前の上、焙煎度は名前の下。同じ行に並べると、焙煎度が
-  // 2 つある豆でどこまでが精製か読み取れないので、場所で分ける
-  const source = [
+  // 名前の上には、名前から分からない産地・精製だけを出す
+  const source = notInName(bean, [
     ...view.countries.map((c) => c.label),
     ...view.processes,
-  ].join(" · ");
+  ]).join(" · ");
   const roast = roastLabels(view).join(" · ");
 
   // リンクとして扱えるように <a>。通常クリックはモーダルを開き、

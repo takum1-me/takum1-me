@@ -90,7 +90,7 @@
 }
 
 /* 右上の矢印の札と重ならないように空ける */
-.source {
+.heading > :first-child {
   padding-right: var(--spacing-xl);
 }
 
