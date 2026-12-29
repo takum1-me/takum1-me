@@ -7,7 +7,7 @@ import {
   mergeRoastNotes,
   type BeanRoast,
 } from "../../../lib/utils/bean-roasts";
-import { flavorWordColors } from "../../../lib/utils/flavor-words";
+import { flavorField, flavorWordColors } from "../../../lib/utils/flavor-words";
 import {
   countryLabel,
   processLabel,
@@ -225,6 +225,9 @@ function BeanModal({
 
 function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
   const { bean } = view;
+  // カードでは焙煎度をまとめて味を 3 つまで。豆によって高さが変わらない
+  // ようにするため。焙煎度・質感・焙煎度ごとの味は豆を開くと見られる
+  const notes = mergeRoastNotes(view.roasts).filter((n) => n.kind === "flavor");
   // リンクとして扱えるように <a>。通常クリックはモーダルを開き、
   // 修飾キー・中クリックはブラウザに任せて別タブで開けるようにする。
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -236,7 +239,10 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
 
   return (
     <a
-      className={`${styles.card} link-card`}
+      className={`${styles.card} link-card flavor-field`}
+      style={
+        { "--color-flavor-field": flavorField(notes) } as React.CSSProperties
+      }
       href={beanPath(bean)}
       onClick={onClick}
     >
@@ -248,15 +254,7 @@ function BeanCard({ view, onOpen }: { view: BeanView; onOpen: () => void }) {
           )}
         </div>
 
-        {/* カードでは焙煎度をまとめて味を 3 つまで。豆によって高さが変わらない
-            ようにするため。焙煎度・質感・焙煎度ごとの味は豆を開くと見られる */}
-        <FlavorWords
-          notes={mergeRoastNotes(view.roasts).filter(
-            (n) => n.kind === "flavor",
-          )}
-          max={3}
-          className={styles.flavors}
-        />
+        <FlavorWords notes={notes} max={3} className={styles.flavors} />
       </div>
     </a>
   );

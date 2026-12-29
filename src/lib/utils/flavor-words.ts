@@ -8,7 +8,7 @@
  * 1 語は左から右への 2 色のグラデーションで、ライトは少し暗い色から、
  * ダークは少し明るい色へ流す（Figma「Pages — Final」の豆のマスと同じ）。
  */
-import { normalizeHex } from "./flavor-color";
+import { normalizeHex, type FlavorColor } from "./flavor-color";
 
 interface Rgb {
   r: number;
@@ -98,4 +98,19 @@ export function flavorWordStyle(colors: string[]): string {
   return Object.entries(flavorWordColors(colors))
     .map(([key, value]) => `${key}: ${value}`)
     .join("; ");
+}
+
+/**
+ * 豆のマスに敷く地の色。--color-flavor-field に渡すと .flavor-field が読む。そのマスに名前を出した味の色を、
+ * 名前と同じ順に左から右へつなぐ。薄さは CSS 側で決める。
+ * 出す味が無い豆は undefined（地は無地のまま）。
+ */
+export function flavorField(notes: FlavorColor[], max = 3): string | undefined {
+  const colors = notes
+    .filter((note) => note.kind === "flavor")
+    .slice(0, max)
+    .map((note) => normalizeHex(note.color));
+  if (colors.length === 0) return undefined;
+  const stops = colors.length === 1 ? [colors[0], colors[0]] : colors;
+  return `linear-gradient(100deg in oklab, ${stops.join(", ")})`;
 }

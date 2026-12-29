@@ -78,7 +78,8 @@
   --text-flavor--letter-spacing: -0.01em;
 
   /* --- Colour ------------------------------------------------------------
-     墨と生成りだけで組む。差し色は持たず、アクセントも墨にする（2026-12-25） */
+     墨と生成りだけで組む。差し色は持たず、アクセントも墨にする（2026-12-25）。
+     色が付くのは味だけ。味の名前と、豆のマスの地（.flavor-field）に使う */
   --color-bg: #faf8f5;
   --color-bg-subtle: #f4efe7;
   --color-surface: #fff;
@@ -512,8 +513,16 @@
     padding: 0.1em 0.05em 0.2em;
     background: linear-gradient(
       90deg,
-      var(--color-flavor-from),
-      var(--color-flavor-to)
+      color-mix(
+        in oklab,
+        var(--color-flavor-from) var(--color-flavor-strength, 100%),
+        var(--color-ink)
+      ),
+      color-mix(
+        in oklab,
+        var(--color-flavor-to) var(--color-flavor-strength, 100%),
+        var(--color-ink)
+      )
     );
     background-clip: text;
     color: transparent;
@@ -522,10 +531,45 @@
   :root[data-theme="dark"] .flavor-words__word {
     background: linear-gradient(
       90deg,
-      var(--color-flavor-dark-from),
-      var(--color-flavor-dark-to)
+      color-mix(
+        in oklab,
+        var(--color-flavor-dark-from) var(--color-flavor-strength, 100%),
+        var(--color-ink)
+      ),
+      color-mix(
+        in oklab,
+        var(--color-flavor-dark-to) var(--color-flavor-strength, 100%),
+        var(--color-ink)
+      )
     );
     background-clip: text;
+  }
+
+  /* 豆のマスの地。その豆の味の色を薄く敷く（flavorField() が色を渡す）。
+     色が無い豆は無地のまま */
+  .flavor-field {
+    --color-flavor-strength: 45%;
+
+    isolation: isolate;
+  }
+
+  .flavor-field::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-flavor-field, none);
+    opacity: 20%;
+    transition: opacity var(--transition);
+  }
+
+  .flavor-field:hover::before {
+    opacity: 30%;
+  }
+
+  /* 色の地に載る味の名前は、沈まないように墨へ寄せる（コントラスト比 4.5 以上） */
+  :root[data-theme="dark"] .flavor-field {
+    --color-flavor-strength: 55%;
   }
 }
 

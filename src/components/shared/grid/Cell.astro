@@ -19,6 +19,8 @@ export interface Props {
   target?: string;
   rel?: string;
   class?: string;
+  /** CSS 変数を渡すとき用。マスの配置と一緒に出す */
+  style?: string;
 }
 
 const {
@@ -31,6 +33,7 @@ const {
   href,
   target,
   class: className,
+  style,
   ...rest
 } = Astro.props;
 
@@ -50,7 +53,7 @@ const placement = `--cell-col: ${col}; --cell-row: ${row}; --cell-sp: ${sp};`;
     },
     className,
   ]}
-  style={placement}
+  style={[placement, style].filter(Boolean).join(" ")}
   href={href}
   target={target}
   {...rest}

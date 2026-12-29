@@ -21,6 +21,7 @@ import { getDisplayWorks, type DisplayWork } from "../lib/works";
 import { getRoastLogs } from "../lib/roast-logs";
 import { buildRoastCurveSvg } from "../lib/utils/roast-chart";
 import { beanRoasts } from "../lib/utils/bean-roasts";
+import { flavorField } from "../lib/utils/flavor-words";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
 // --- データ ---------------------------------------------------------------
@@ -58,6 +59,7 @@ const roastingRoasts = roasting ? beanRoasts(roasting) : [];
 const roastingNotes = (roastingRoasts[0]?.notes ?? []).filter(
   (note) => note.kind === "flavor",
 );
+const field = flavorField(roastingNotes);
 
 // 左の列いっぱいに並べる。低い画面とスマホでは CSS で減らす
 const LIST_MAX = 10;
@@ -83,7 +85,8 @@ const personalWorks = works
             row="1 / 2"
             spread
             href={beanPath(roasting)}
-            class="top-roast"
+            class="top-roast flavor-field"
+            style={field && `--color-flavor-field: ${field}`}
           >
             <div>
               <h2 class="grid-title-l">{roasting.name}</h2>
