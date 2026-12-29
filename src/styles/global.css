@@ -25,7 +25,7 @@
   --text-small--line-height: 1.6;
   --text-body: 1rem;
   --text-body--line-height: 1.8;
-  --text-lead: 1.1875rem;
+  --text-lead: 1rem;
   --text-lead--line-height: 1.8;
   --text-h3: 1.1875rem;
   --text-h3--line-height: 1.5;
@@ -46,24 +46,24 @@
   --text-giant: 33cqi;
   --text-giant--line-height: 0.78;
   --text-giant--letter-spacing: -0.05em;
-  --text-title-l: clamp(1.9375rem, 3.35vw, 3rem);
-  --text-title-l--line-height: 1.02;
+  --text-title-l: clamp(1.5rem, 2.2vw, 2rem);
+  --text-title-l--line-height: 1.15;
   --text-title-l--letter-spacing: -0.03em;
-  --text-title-m: clamp(1.4rem, 2.05vw, 1.8125rem);
-  --text-title-m--line-height: 1.05;
+  --text-title-m: clamp(1.25rem, 1.5vw, 1.375rem);
+  --text-title-m--line-height: 1.2;
   --text-title-m--letter-spacing: -0.03em;
-  --text-number: 1.0625rem;
+  --text-number: 1rem;
   --text-number--line-height: 1.3;
-  --text-statement: clamp(1.1875rem, 1.7vw, 1.5rem);
+  --text-statement: 1.125rem;
   --text-statement--line-height: 1.55;
   --text-statement--letter-spacing: -0.01em;
-  --text-entry: clamp(1rem, 1.35vw, 1.1875rem);
+  --text-entry: 1rem;
   --text-entry--line-height: 1.5;
 
   /* マスの中の見出し（「Writing」「Gear」など）。英語の名詞 1 語で組む */
-  --text-heading: clamp(1.5rem, 2vw, 1.8125rem);
-  --text-heading--line-height: 1.1;
-  --text-heading--letter-spacing: -0.03em;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.02em;
 
   /* 情報としての小さな添え書き。大文字・字間・イタリックにしない */
   --text-label: 1rem;
@@ -73,9 +73,9 @@
 
   /* 豆のフレーバー名。1 語ずつ色のグラデーションで組む（.flavor-words）。
      豆の名前が主役なので、名前よりはっきり小さくする */
-  --text-flavor: clamp(1.25rem, 1.7vw, 1.5rem);
-  --text-flavor--line-height: 1.25;
-  --text-flavor--letter-spacing: -0.025em;
+  --text-flavor: 1.125rem;
+  --text-flavor--line-height: 1.4;
+  --text-flavor--letter-spacing: -0.01em;
 
   /* --- Colour ------------------------------------------------------------
      墨と生成りだけで組む。差し色は持たず、アクセントも墨にする（2026-12-25） */
