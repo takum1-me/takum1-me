@@ -50,13 +50,7 @@ if (genre === "design" && photos && photos.length > 0) {
   </div>
 
   <div class="work__thumb">
-    {
-      imageUrl ? (
-        <img src={imageUrl} alt="" loading="lazy" />
-      ) : (
-        <span class="grid-label grid-label--faint">No image</span>
-      )
-    }
+    {imageUrl && <img src={imageUrl} alt="" loading="lazy" />}
   </div>
 
   <div>
@@ -120,7 +114,7 @@ if (genre === "design" && photos && photos.length > 0) {
   .work__subtitle {
     margin-top: var(--spacing-sm);
     color: var(--color-ink-muted);
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
+    font-size: var(--text-entry);
+    line-height: var(--text-entry--line-height);
   }
 </style>

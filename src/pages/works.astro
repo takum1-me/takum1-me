@@ -47,12 +47,7 @@ const groups = [
       groups.map((group) => (
         <Grid as="section" class="works-grid">
           <Cell col="1 / 13" class="works-heading">
-            <div class="grid-tag">
-              <h2 class="grid-heading">{group.label}</h2>
-              <span class="grid-label grid-label--faint">
-                {String(group.works.length).padStart(2, "0")}
-              </span>
-            </div>
+            <h2 class="grid-heading">{group.label}</h2>
           </Cell>
           {group.works.map((work, i) => (
             <WorkCell

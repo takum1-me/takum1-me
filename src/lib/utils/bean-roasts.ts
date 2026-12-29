@@ -36,7 +36,7 @@ export function beanRoasts(bean: Bean): BeanRoast[] {
 
   if (!ROAST_NOTE_FIELDS.some(({ field }) => bean[field]?.trim())) {
     return [
-      { label: levels.map(roastLabel).join(" / ") || undefined, notes: base },
+      { label: levels.map(roastLabel).join(" · ") || undefined, notes: base },
     ];
   }
 

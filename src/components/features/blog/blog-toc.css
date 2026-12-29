@@ -10,7 +10,7 @@
 .toc__label {
   margin-bottom: 0.9rem;
   color: var(--color-ink-faint);
-  font-size: var(--text-label);
+  font-size: var(--text-lead);
   font-weight: var(--text-label--font-weight);
   line-height: var(--text-label--line-height);
 }
@@ -30,7 +30,7 @@
 .toc__link {
   display: block;
   color: var(--color-ink-faint);
-  font-size: var(--text-small);
+  font-size: var(--text-body);
   line-height: 1.5;
   transition: color var(--transition);
 }

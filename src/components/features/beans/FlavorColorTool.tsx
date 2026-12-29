@@ -347,7 +347,7 @@ export default function FlavorColorTool({
 
     return {
       name: selectedBean.name,
-      origin: countries.map((c) => `${c.flag} ${c.label}`).join(" / "),
+      origin: countries.map((c) => `${c.flag} ${c.label}`).join(" · "),
       notes: rows.map((r) => ({ label: r.label, colors: r.display })),
       specs,
       roastDate: formatRoastDate(roastDate),

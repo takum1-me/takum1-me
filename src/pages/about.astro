@@ -41,8 +41,6 @@ const certifications = byGenre("certification");
 const experiences = byGenre("experience").sort((a, b) =>
   (b.beginDate ?? "").localeCompare(a.beginDate ?? ""),
 );
-
-const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 <Layout title="About">
@@ -57,27 +55,22 @@ const pad = (n: number) => String(n).padStart(2, "0");
       <!-- 使用器具 -->
       <Cell col="1 / 5">
         <h2 class="grid-heading">Gear</h2>
-        <ol class="about-rows">
+        <ul class="about-rows">
           {
-            favoriteItems.map((item, i) => (
-              <li class="about-row about-row--inline">
-                <span class="grid-number about-row__no">{pad(i + 1)}</span>
+            favoriteItems.map((item) => (
+              <li class="about-row">
                 <span class="grid-entry">{item.title}</span>
               </li>
             ))
           }
-        </ol>
+        </ul>
       </Cell>
 
       <!-- 産地・品種 -->
       <Cell col="5 / 9">
         <h2 class="grid-heading">Origin</h2>
         <ul class="about-chips">
-          {
-            favoriteCoffees.map((item) => (
-              <li class="grid-label">{item.title}</li>
-            ))
-          }
+          {favoriteCoffees.map((item) => <li>{item.title}</li>)}
         </ul>
       </Cell>
 
@@ -91,12 +84,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       {
         organizations.length > 0 && (
           <Cell col="1 / 9">
-            <div class="grid-tag">
-              <h2 class="grid-heading">Affiliation</h2>
-              <p class="grid-label grid-label--faint">
-                {pad(organizations.length)}
-              </p>
-            </div>
+            <h2 class="grid-heading">Affiliation</h2>
             <ul class="about-rows">
               {organizations.map((item) => (
                 <li class="about-row">
@@ -227,11 +215,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
     padding-block: var(--spacing-sm);
   }
 
-  .about-row__no {
-    flex: none;
-    color: var(--color-ink-faint);
-  }
-
   .about-row__period {
     flex: none;
     width: 12rem;
@@ -246,17 +229,20 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   .about-row__role {
     color: var(--color-ink-muted);
-    font-size: var(--text-small);
+    font-size: var(--text-entry);
+    line-height: var(--text-entry--line-height);
   }
 
   .about-cert {
     flex: 1;
-    font-size: var(--text-small);
+    font-size: var(--text-entry);
+    line-height: var(--text-entry--line-height);
     font-weight: 600;
   }
 
   .about-cert__date {
-    color: var(--color-ink-faint);
+    flex: none;
+    color: var(--color-ink-muted);
   }
 
   /* 産地・品種は枠で囲まず、語を並べるだけにする */
@@ -267,6 +253,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
     margin: var(--spacing-md) 0 0;
     padding: 0;
     list-style: none;
+    font-size: var(--text-statement);
+    font-weight: 600;
+    line-height: 1.3;
   }
 
   .about-flavors,
@@ -284,8 +273,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       width: auto;
     }
 
-    .about-row--soft,
-    .about-row--inline {
+    .about-row--soft {
       flex-direction: row;
     }
   }

@@ -29,22 +29,44 @@
 
 .filters {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-lg);
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-xl);
   grid-column: 1 / -1;
+  padding-block: var(--spacing-lg);
 }
 
-.filter-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
+.filter {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-ink-muted);
+  font-family: inherit;
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.filter:hover {
+  color: var(--color-ink);
+}
+
+.filter[aria-pressed="true"] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.filter--stock {
+  margin-left: auto;
 }
 
 .empty {
   grid-column: 1 / -1;
   color: var(--color-ink-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-lead);
 }
 
 /* ---- カード ---- */
@@ -79,7 +101,6 @@
 
 /* 在庫切れの豆にだけ出す。札やベタにはせず、文字だけで示す */
 .status {
-  padding-right: var(--spacing-xl);
   color: var(--color-ink-faint);
 }
 
@@ -90,37 +111,20 @@
 }
 
 /* 右上の矢印の札と重ならないように空ける */
-.country {
+.heading > :first-child {
   padding-right: var(--spacing-xl);
-}
-
-.country,
-.meta {
-  color: var(--color-ink-faint);
 }
 
 /* 味の名前はカードの下に寄せる */
 .flavors {
-  --text-flavor: clamp(1.75rem, 2.4vw, 2.25rem);
-
   margin-top: auto;
 }
 
-/* 焙煎度ごとに味を分けて並べる */
-.roasts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
-.roast-label {
-  color: var(--color-ink-faint);
-}
-
+/* 名前がカードの主役。味はこれより小さく組む */
 .name {
-  font-size: var(--text-title-m);
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
   font-weight: 600;
-  line-height: var(--text-title-m--line-height);
+  line-height: 1.1;
   letter-spacing: var(--text-title-m--letter-spacing);
 }
 
@@ -194,12 +198,6 @@
   border-bottom: 1px solid var(--color-rule);
 }
 
-.modal-head-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
 .modal-name {
   font-size: var(--text-title-l);
   font-weight: 600;
@@ -207,16 +205,11 @@
   letter-spacing: var(--text-title-l--letter-spacing);
 }
 
-.genre {
-  color: var(--color-ink-faint);
-}
-
 .explanation {
   padding: var(--spacing-cell);
   border-bottom: 1px solid var(--color-rule);
-  color: var(--color-ink-muted);
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
 }
 
 .block {
@@ -242,8 +235,8 @@
 
 .spec-label {
   flex: 0 0 5rem;
-  color: var(--color-ink-faint);
-  font-size: var(--text-label);
+  color: var(--color-ink-muted);
+  font-size: var(--text-lead);
 }
 
 .spec-value {
@@ -264,20 +257,12 @@
   gap: var(--spacing-xs) var(--spacing-md);
   padding-block: var(--spacing-sm);
   border-top: 1px solid var(--color-rule);
+  font-size: var(--text-lead);
   transition: color var(--transition);
 }
 
 .log-link:hover {
   color: var(--color-accent-strong);
-}
-
-.log-date {
-  font-size: var(--text-lead);
-}
-
-.log-meta {
-  color: var(--color-ink-faint);
-  font-size: var(--text-small);
 }
 
 .modal-foot {
@@ -286,7 +271,7 @@
   gap: var(--spacing-sm);
   padding: var(--spacing-md) var(--spacing-cell);
   color: var(--color-ink-muted);
-  font-size: var(--text-small);
+  font-size: var(--text-lead);
 }
 
 .status-dot {
@@ -310,8 +295,7 @@
   }
 
   .filters {
-    flex-direction: column;
-    align-items: flex-start;
+    column-gap: var(--spacing-lg);
   }
 
   .modal-head {
