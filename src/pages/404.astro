@@ -2,8 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import Container from "../components/shared/layout/Container.astro";
 import PageHeader from "../components/shared/page/PageHeader.astro";
-import Grid from "../components/shared/grid/Grid.astro";
-import Cell from "../components/shared/grid/Cell.astro";
 ---
 
 <Layout title="ページが見つかりません">
@@ -11,20 +9,7 @@ import Cell from "../components/shared/grid/Cell.astro";
     <PageHeader
       word="404"
       title="ページが見つかりません"
-      lead="URL が変わったか、ページを消したのかもしれません。"
+      links={[{ label: "Home", href: "/" }]}
     />
-    <Grid>
-      <Cell col="1 / 9" />
-      <Cell col="9 / 13" href="/" class="notfound-home">
-        <span class="grid-label">Home</span>
-        <span class="grid-title-l">Home</span>
-      </Cell>
-    </Grid>
   </Container>
 </Layout>
-
-<style>
-  .notfound-home {
-    justify-content: space-between;
-  }
-</style>

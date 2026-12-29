@@ -41,17 +41,31 @@ try {
   noteArticles = [];
 }
 
-// 最新の 1 本だけ大きく出し、残りをページ送りの対象にする
+// 最新の 1 本は見出しの横に出し、残りをページ送りの対象にする
 const [latest, ...rest] = noteArticles;
 ---
 
 <Layout title="Blog">
   <Container size="frame">
-    <PageHeader
-      word="Blog"
-      title="書いたもの"
-      lead="コーヒー、つくったもの、日々のことを note に書いています。"
-    />
+    <PageHeader word="Blog" title="書いたもの" sideRows={latest ? 1 : 0}>
+      {
+        latest && (
+          <Cell
+            slot="side"
+            col="9 / 13"
+            spread
+            href={latest.link}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="grid-tag">
+              <span class="grid-number">{formatDotDate(latest.pubDate)}</span>
+            </div>
+            <p class="grid-title-m blog-latest__title">{latest.title}</p>
+          </Cell>
+        )
+      }
+    </PageHeader>
 
     {
       noteArticles.length === 0 ? (
@@ -61,41 +75,10 @@ const [latest, ...rest] = noteArticles;
           </Cell>
         </Grid>
       ) : (
-        <Grid>
-          {latest && (
-            <>
-              <Cell
-                col={latest.thumbnail ? "1 / 9" : "1 / 13"}
-                row="span 2"
-                spread
-                href={latest.link}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div class="grid-tag">
-                  <span class="grid-number">
-                    {formatDotDate(latest.pubDate)}
-                  </span>
-                </div>
-                <p class="blog-latest__title">{latest.title}</p>
-              </Cell>
-              {latest.thumbnail && (
-                <Cell
-                  col="9 / 13"
-                  row="span 2"
-                  bleed
-                  class="blog-latest__photo"
-                >
-                  <img src={latest.thumbnail} alt="" loading="lazy" />
-                </Cell>
-              )}
-            </>
-          )}
-
+        <Grid class="blog-grid">
           {rest.map((article) => (
             <Cell
-              col="span 4"
-              spread
+              col="span 3"
               href={article.link}
               target="_blank"
               rel="noopener noreferrer"
@@ -106,7 +89,7 @@ const [latest, ...rest] = noteArticles;
                   {formatDotDate(article.pubDate)}
                 </span>
               </div>
-              <div>
+              <div class="blog-card__body">
                 {article.thumbnail && (
                   <div class="blog-card__thumb">
                     <img src={article.thumbnail} alt="" loading="lazy" />
@@ -144,27 +127,27 @@ const [latest, ...rest] = noteArticles;
   }
 
   .blog-latest__title {
-    font-size: var(--text-h1);
-    font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.35;
   }
 
-  .blog-latest__photo img {
-    flex: 1;
-    width: 100%;
-    min-height: 14rem;
-    object-fit: cover;
+  /* マスは中身の高さに合わせる */
+  .blog-grid {
+    grid-auto-rows: auto;
+  }
+
+  .blog-card-cell {
+    gap: var(--spacing-sm);
   }
 
   .blog-card__title {
-    font-size: var(--text-statement);
+    font-size: var(--text-entry);
     font-weight: 600;
-    line-height: 1.45;
+    line-height: var(--text-entry--line-height);
   }
 
   .blog-card__thumb {
     aspect-ratio: 16 / 9;
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
     overflow: hidden;
     border: 1px solid var(--color-rule);
   }
@@ -179,7 +162,30 @@ const [latest, ...rest] = noteArticles;
     align-items: center;
   }
 
+  /* 4 列で並ぶ幅では余白を詰める。右上の矢印の位置も一緒に動く */
+  @media (width >= 48rem) {
+    .blog-card-cell {
+      --spacing-cell: var(--spacing-lg);
+    }
+  }
+
   @media (width <= 47.9375rem) {
+    /* スマホは画像を左に小さく置き、1 件を低くする */
+    .blog-card__body {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: var(--spacing-md);
+      align-items: start;
+    }
+
+    .blog-card__thumb {
+      margin-bottom: 0;
+    }
+
+    .blog-card__title:only-child {
+      grid-column: 1 / -1;
+    }
+
     .pagination {
       display: none;
     }

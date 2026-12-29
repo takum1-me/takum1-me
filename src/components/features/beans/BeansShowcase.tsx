@@ -344,12 +344,22 @@ export default function BeansShowcase({
     );
   }
 
+  const hasFilters = countries.length > 1 || hasSoldOut;
   // 3 列の最終行が欠けたとき、罫線の地色がのぞかないよう埋め草のマスで塞ぐ
   const fillerCount = (3 - (filtered.length % 3)) % 3;
 
   return (
-    <div className={styles.wrapper}>
-      {(countries.length > 1 || hasSoldOut) && (
+    <div
+      className={styles.wrapper}
+      style={
+        {
+          // 余った高さは最後の .rest だけが受け持つ。1 行目は絞り込みのボタン
+          "--page-rows":
+            Number(hasFilters) + Math.ceil(filtered.length / 3) || 1,
+        } as React.CSSProperties
+      }
+    >
+      {hasFilters && (
         <div
           className={`${styles.cell} ${styles.filters}`}
           role="group"
@@ -403,6 +413,7 @@ export default function BeansShowcase({
           {Array.from({ length: fillerCount }, (_, i) => (
             <div key={`filler-${i}`} className={styles.filler} />
           ))}
+          <div className={styles.rest} />
         </>
       )}
 

@@ -1,7 +1,7 @@
 ---
 /**
- * Lab 一覧（A-1 グリッド）。最新の記事を大きなマスに置き、
- * 右にタグごとの件数、残りの記事は 2 列のマスに並べる。
+ * Lab 一覧（A-1 グリッド）。最新の記事を見出しの横に置き、
+ * 残りの記事は 3 列のマスに並べる。
  */
 import { getAllLabArticles, type LabArticle } from "../../lib/microcms/lab";
 import Layout from "../../layouts/Layout.astro";
@@ -22,16 +22,6 @@ try {
 }
 
 const [featured, ...rest] = articles;
-
-// タグごとの件数（多い順）
-const tagCounts = [
-  ...articles
-    .flatMap((article) => article.category ?? [])
-    .reduce(
-      (map, tag) => map.set(tag, (map.get(tag) ?? 0) + 1),
-      new Map<string, number>(),
-    ),
-].sort((a, b) => b[1] - a[1]);
 ---
 
 <Layout title="Lab">
@@ -39,30 +29,12 @@ const tagCounts = [
     <PageHeader
       word="Lab"
       title="試したこと"
-      lead="コーヒーの実験と道具づくりの記録です。カスタムウォーターのレシピ、3D プリンターでつくった道具のモデル、焙煎プロファイルを公開していきます。"
-    />
-
-    <Grid>
+      sideRows={1}
+      fill={rest.length === 0 ? 68 : undefined}
+    >
       {
-        !featured && (
-          <Cell>
-            <p class="lab-empty">
-              {loadError
-                ? "記事を読み込めませんでした。"
-                : "まだ記事がありません。"}
-            </p>
-          </Cell>
-        )
-      }
-
-      {
-        featured && (
-          <Cell
-            col={tagCounts.length > 0 ? "1 / 9" : "1 / 13"}
-            spread
-            href={`/lab/${featured.id}`}
-            class="lab-featured"
-          >
+        featured ? (
+          <Cell slot="side" col="9 / 13" spread href={`/lab/${featured.id}`}>
             <div class="grid-tag">
               <span class="grid-number">
                 {(featured.category ?? []).map((tag) => `#${tag}`).join(" ")}
@@ -71,78 +43,57 @@ const tagCounts = [
                 {formatDotDate(featured.publishedAt)}
               </time>
             </div>
-            <h2 class="grid-title-l lab-featured__title">{featured.title}</h2>
+            <h2 class="grid-title-l">{featured.title}</h2>
+          </Cell>
+        ) : (
+          <Cell slot="side" col="9 / 13">
+            <p class="lab-empty">
+              {loadError
+                ? "記事を読み込めませんでした。"
+                : "まだ記事がありません。"}
+            </p>
           </Cell>
         )
       }
+    </PageHeader>
 
-      {
-        tagCounts.length > 0 && (
-          <Cell col="9 / 13">
-            <h2 class="grid-heading">Tags</h2>
-            <ul class="lab-tags">
-              {tagCounts.map(([tag]) => (
-                <li class="lab-tags__row">
-                  <span class="lab-tags__name">#{tag}</span>
-                </li>
-              ))}
-            </ul>
-          </Cell>
-        )
-      }
-
-      {
-        rest.map((article) => (
-          <Cell col="span 6" spread href={`/lab/${article.id}`}>
-            <div class="grid-tag">
-              <span class="grid-number">
-                {(article.category ?? []).map((tag) => `#${tag}`).join(" ")}
-              </span>
-              <time class="grid-number" datetime={article.publishedAt}>
-                {formatDotDate(article.publishedAt)}
-              </time>
-            </div>
-            <h2 class="grid-entry">{article.title}</h2>
-          </Cell>
-        ))
-      }
-    </Grid>
+    {
+      rest.length > 0 && (
+        <Grid>
+          {rest.map((article) => (
+            <Cell col="span 4" spread href={`/lab/${article.id}`}>
+              <div class="grid-tag">
+                <span class="grid-number">
+                  {(article.category ?? []).map((tag) => `#${tag}`).join(" ")}
+                </span>
+                <time class="grid-number" datetime={article.publishedAt}>
+                  {formatDotDate(article.publishedAt)}
+                </time>
+              </div>
+              <h2 class="grid-title-m">{article.title}</h2>
+            </Cell>
+          ))}
+          {rest.length % 3 > 0 && (
+            <Cell
+              col={`span ${(3 - (rest.length % 3)) * 4}`}
+              class="lab-filler"
+            />
+          )}
+        </Grid>
+      )
+    }
   </Container>
 </Layout>
 
 <style>
   .lab-empty {
-    color: var(--color-ink-faint);
+    color: var(--color-ink-muted);
+    font-size: var(--text-lead);
   }
 
-  .lab-featured {
-    min-height: clamp(14rem, 24vw, 22rem);
-  }
-
-  .lab-featured:hover {
-    background: var(--color-bg-subtle);
-  }
-
-  .lab-featured__title {
-    max-width: 18em;
-  }
-
-  .lab-tags {
-    margin: var(--spacing-md) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .lab-tags__row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding-block: var(--spacing-sm);
-    border-top: 1px solid var(--color-rule);
-  }
-
-  .lab-tags__name {
-    font-size: var(--text-entry);
-    font-weight: 600;
+  @media (width <= 48rem) {
+    .lab-filler {
+      display: none;
+    }
   }
 </style>
