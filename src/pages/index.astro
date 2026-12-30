@@ -1,8 +1,8 @@
 ---
 /**
  * トップページ。1 枚のポスターとして 1 画面に収める（2026-12-30）。
- * 上の砂色に名前と、書いたもの・つくったもの・SNS。
- * 下に、直前に焼いた豆を Beans と同じ組みの帯 1 本で添える。
+ * 上の砂色に名前だけを幅いっぱいに組み、下の墨に、直前に焼いた豆・
+ * つくったもの・SNS・書いたものを同じ大きさの文字で並べる。
  * 写真・曲・自己紹介の文・焙煎カーブは載せない。
  */
 import Layout from "../layouts/Layout.astro";
@@ -22,7 +22,6 @@ import { getRoastLogs } from "../lib/roast-logs";
 import { beanRoasts } from "../lib/utils/bean-roasts";
 import { withoutCountry, withoutProcess } from "../lib/utils/bean-name";
 import { flavorField } from "../lib/utils/flavor-field";
-import { posterWordInk } from "../lib/utils/poster-word";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
 // --- データ ---------------------------------------------------------------
@@ -59,7 +58,7 @@ const roastingRoasts = roasting ? beanRoasts(roasting) : [];
 const roastingNotes = (roastingRoasts[0]?.notes ?? []).filter(
   (note) => note.kind === "flavor",
 );
-/** 帯に乗ったときに開く、味の色の面 */
+/** 豆に乗ったときに、名前の後ろに開く味の色の面 */
 const field = flavorField(roastingNotes);
 
 /** 国名は絵として大きく出すので、名前からは外す。精製も豆のページに任せる */
@@ -73,14 +72,6 @@ const beanName = roasting
     )
   : "";
 
-/** 国名の文字サイズは Beans と同じ。いちばん長い国名の幅から決める */
-const longestWord = Math.max(
-  3,
-  ...beans
-    .flatMap((bean) => toArray(bean.country))
-    .map((code) => posterWordInk(countryLabel(code).label).em),
-);
-
 // 低い画面とスマホでは CSS で減らす
 const LIST_MAX = 10;
 const latestArticles = articles.slice(0, LIST_MAX);
@@ -93,54 +84,40 @@ const personalWorks = works
 ---
 
 <Layout title="takum1.me" hideFooter>
-  <div class="top">
-    <div class="top__me">
+  <div class="top" style={field && `--color-field-ink: ${field.ink}`}>
+    <div class="top__sky">
+      {
+        field && (
+          <div class="top__fields" aria-hidden="true">
+            {field.colors.map((color) => (
+              <span style={`background: ${color}`} />
+            ))}
+          </div>
+        )
+      }
       <h1 class="top__takum1 poster-word">takum1</h1>
-      <div class="top__info">
-        <section class="top__writing">
-          <h2 class="grid-heading">Writing</h2>
-          <ul class="top__posts">
-            {
-              latestArticles.map((article) => (
-                <li>
-                  <a
-                    class="top__post link-row"
-                    href={article.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span class="top__date">
-                      {formatDotDate(article.pubDate)}
-                    </span>
-                    <span class="link-title">{article.title}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-        <dl class="top__rows">
-          <dt class="grid-heading">Links</dt>
-          <dd>
-            {
-              SNS_LINKS.map((sns) => (
-                <a
-                  class="link-row"
-                  href={sns.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span class="link-title">{sns.short}</span>
-                </a>
-              ))
-            }
-          </dd>
-          {
-            personalWorks.length > 0 && (
-              <>
-                <dt class="grid-heading">Works</dt>
-                <dd>
-                  {personalWorks.map((work) => (
+    </div>
+
+    <div class="top__info tone-ground">
+      <div class="top__side">
+        {
+          roasting && (
+            <section>
+              <h2 class="grid-heading">Beans</h2>
+              <a class="top__bean link-row" href={beanPath(roasting)}>
+                <span class="link-title">{[country, beanName].join(" ")}</span>
+                <FlavorWords notes={roastingNotes} max={3} />
+              </a>
+            </section>
+          )
+        }
+        {
+          personalWorks.length > 0 && (
+            <section>
+              <h2 class="grid-heading">Works</h2>
+              <ul class="top__list">
+                {personalWorks.map((work) => (
+                  <li>
                     <a
                       class="link-row"
                       href={work.url}
@@ -149,57 +126,62 @@ const personalWorks = works
                     >
                       <span class="link-title">{work.title}</span>
                     </a>
-                  ))}
-                </dd>
-              </>
-            )
-          }
-        </dl>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <section>
+          <h2 class="grid-heading">Links</h2>
+          <ul class="top__list top__list--row">
+            {
+              SNS_LINKS.map((sns) => (
+                <li>
+                  <a
+                    class="link-row"
+                    href={sns.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span class="link-title">{sns.short}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
       </div>
-    </div>
 
-    {
-      roasting && (
-        <a
-          class="top__bean link-row tone-ground"
-          href={beanPath(roasting)}
-          style={[
-            `--page-word-em: ${longestWord}`,
-            `--page-word-left: ${posterWordInk(country).left}`,
-            field && `--color-field-ink: ${field.ink}`,
-          ]
-            .filter(Boolean)
-            .join("; ")}
-        >
-          {field && (
-            <span class="top__fields" aria-hidden="true">
-              {field.colors.map((color) => (
-                <span style={`background: ${color}`} />
-              ))}
-            </span>
-          )}
-          <span class="top__word poster-word" aria-hidden="true">
-            {country.toUpperCase()}
-          </span>
-          <span class="top__row">
-            <h2 class="top__name link-title">
-              <span class="sr-only">{country}</span>
-              {beanName}
-            </h2>
-            <FlavorWords notes={roastingNotes} max={3} />
-          </span>
-        </a>
-      )
-    }
+      <section class="top__writing">
+        <h2 class="grid-heading">Writing</h2>
+        <ul class="top__posts">
+          {
+            latestArticles.map((article) => (
+              <li>
+                <a
+                  class="top__post link-row"
+                  href={article.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="top__date">
+                    {formatDotDate(article.pubDate)}
+                  </span>
+                  <span class="link-title">{article.title}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
   </div>
 </Layout>
 
 <style>
-  /* 画面いっぱいの 1 枚。Beans と同じ 2 列の帯を 2 本重ね、大きな字は
-     どちらも左の列で帯の底に立たせる */
+  /* 画面いっぱいの 1 枚。大きな字は名前だけ */
   .top {
-    --page-word-width: min(44vw, 52rem);
-
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -207,64 +189,85 @@ const personalWorks = works
     overflow: hidden;
   }
 
-  .top__me,
-  .top__bean {
-    display: grid;
-    grid-template-columns:
-      calc(var(--page-word-width) - var(--page-pad))
-      minmax(0, 1fr);
-    gap: 1.5rem;
-    padding-inline: var(--page-pad);
-  }
-
-  .top__me {
+  .top__sky {
+    position: relative;
+    display: flex;
     flex: 1 0 auto;
+    align-items: end;
+    padding-top: 1.5rem;
+    overflow: hidden;
+    isolation: isolate;
   }
 
-  /* 「takum1」の見えている幅は 3.15em */
+  /* 「takum1」の見えている幅は 3.15em。左右の端から端まで通し、
+     面の境目に立たせる */
   .top__takum1 {
-    align-self: end;
-    margin-left: calc(var(--page-pad) * -1);
-    font-size: calc(var(--page-word-width) / 3.15);
+    margin-left: -0.013em;
+    transition: color 200ms;
+    font-size: min(100vw / 3.13, 64svh);
+  }
+
+  /* 豆に乗ると、名前の後ろに味の色が開く */
+  .top__fields {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    clip-path: var(--page-fields-clip, inset(100% 0 0));
+    transition: clip-path 420ms var(--ease-out);
+  }
+
+  .top__fields > * {
+    flex: 1;
+  }
+
+  .top:has(.top__bean:focus-visible) {
+    --page-fields-clip: inset(0);
+    --color-letter: var(--color-field-ink);
+  }
+
+  @media (hover: hover) {
+    .top:has(.top__bean:hover) {
+      --page-fields-clip: inset(0);
+      --color-letter: var(--color-field-ink);
+    }
   }
 
   .top__info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 2rem;
+    padding: 2rem var(--page-pad);
+  }
+
+  .top__side {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 2rem;
-    padding-block: 1.5rem 2rem;
+    gap: 1rem;
   }
 
   .top__info a {
+    display: inline-block;
     min-width: 1.5rem;
+    line-height: 1.6;
   }
 
-  .top__rows {
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    gap: 0.25rem 0;
-    align-items: baseline;
-    margin: 0;
-  }
-
-  .top__rows dd {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.75rem;
-    margin: 0;
-  }
-
+  .top__list,
   .top__posts {
-    margin: 0.25rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .top__post {
+  .top__list--row {
     display: flex;
-    padding-block: 0.25rem;
-    line-height: 1.5;
+    gap: 0 1.5rem;
+  }
+
+  .top__info .top__post {
+    display: flex;
+    padding-block: 0.1875rem;
   }
 
   .top__date {
@@ -273,79 +276,18 @@ const personalWorks = works
     font-variant-numeric: tabular-nums;
   }
 
-  /* --- 直前に焼いた豆の帯 ----------------------------------------------- */
-  .top__bean {
-    position: relative;
-    align-items: center;
-    min-height: 19svh;
-    padding-top: 1.125rem;
-    isolation: isolate;
-    transition: color 200ms;
-  }
-
-  .top__word {
-    align-self: end;
-    margin-left: calc(var(--page-pad) * -1 - var(--page-word-left) * 1em);
-    transition: color 200ms;
-    font-size: calc(var(--page-word-width) / var(--page-word-em));
-  }
-
-  .top__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 1rem;
-    padding-bottom: 1.125rem;
-  }
-
-  .top__name {
-    font-size: clamp(1.2rem, 1.5vw, 1.45rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
-  /* 乗ると、Beans と同じように味の色が帯いっぱいに開く */
-  .top__fields {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    display: flex;
-    clip-path: inset(50% 0);
-    transition: clip-path 420ms var(--ease-out);
-  }
-
-  .top__fields > * {
-    flex: 1;
-  }
-
-  .top__bean:focus-visible .top__fields {
-    clip-path: inset(0);
-  }
-
-  .top__bean:focus-visible {
-    --color-ink: var(--color-field-ink);
-    --color-letter: var(--color-field-ink);
-
-    color: var(--color-field-ink);
-  }
-
-  @media (hover: hover) {
-    .top__bean:hover .top__fields {
-      clip-path: inset(0);
-    }
-
-    .top__bean:hover {
-      --color-ink: var(--color-field-ink);
-      --color-letter: var(--color-field-ink);
-
-      color: var(--color-field-ink);
-    }
-  }
-
   /* 低い画面では、1 画面に収まる数まで記事を減らす */
-  @media (width > 48rem) and (height < 46rem) {
+  @media (width > 48rem) and (height < 54rem) {
+    .top__info {
+      padding-block: 1.5rem;
+    }
+
+    .top__posts li:nth-child(n + 10) {
+      display: none;
+    }
+  }
+
+  @media (width > 48rem) and (height < 48rem) {
     .top__posts li:nth-child(n + 9) {
       display: none;
     }
@@ -353,44 +295,20 @@ const personalWorks = works
 
   /* --- スマホ: 1 列にして、上から順に読む ------------------------------- */
   @media (width <= 48rem) {
-    .top {
-      --page-word-width: min(100vw, 34rem);
-    }
-
-    .top__me,
-    .top__bean {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .top__takum1 {
-      align-self: start;
-      margin-top: 1rem;
+    .top__sky {
+      flex: none;
+      padding-top: 1rem;
     }
 
     .top__info {
+      flex: 1;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
       padding-bottom: 3rem;
     }
 
-    /* 国名の上に豆の名前を置き、国名を画面の底に立たせる */
-    .top__bean {
-      padding-top: 1.5rem;
-    }
-
-    .top__row {
-      order: -1;
-      padding-bottom: 0;
-    }
-
-    .top__name {
-      font-size: 1.5rem;
-    }
-
-    .top__rows {
-      grid-template-columns: 6.5rem minmax(0, 1fr);
-    }
-
-    .top__rows dd {
-      column-gap: 1.25rem;
+    .top__side {
+      gap: 2rem;
     }
 
     .top__date {
