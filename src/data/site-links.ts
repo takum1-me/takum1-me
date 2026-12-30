@@ -4,7 +4,6 @@
  */
 
 export const NAV_ITEMS = [
-  { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Works", href: "/works" },
   { label: "Lab", href: "/lab" },
