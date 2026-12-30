@@ -3,6 +3,7 @@
  * トップページ。1 枚のポスターとして 1 画面に収める（2026-12-30）。
  * 上の砂色に名前だけを幅いっぱいに組み、下の墨に、直前に焼いた豆・
  * つくったもの・SNS・書いたものを同じ大きさの文字で並べる。
+ * その下に About（好きなもの、所属・経験・資格）を続ける。
  * 写真・曲・自己紹介の文・焙煎カーブは載せない。
  */
 import Layout from "../layouts/Layout.astro";
@@ -16,12 +17,14 @@ import {
 } from "../lib/microcms/beans-list";
 import { countryLabel, processLabel } from "../data/bean-meta";
 import { SNS_LINKS } from "../data/site-links";
+import { getAllAbout, type AboutItem } from "../lib/microcms";
 import { fetchNoteRSS, type NoteArticle } from "../lib/note-rss";
 import { getDisplayWorks, type DisplayWork } from "../lib/works";
 import { getRoastLogs } from "../lib/roast-logs";
 import { beanRoasts } from "../lib/utils/bean-roasts";
 import { withoutCountry, withoutProcess } from "../lib/utils/bean-name";
 import { flavorField } from "../lib/utils/flavor-field";
+import AboutSections from "../components/features/about/AboutSections.astro";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
 // --- データ ---------------------------------------------------------------
@@ -36,10 +39,11 @@ async function safely<T>(load: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-const [beans, articles, works] = await Promise.all([
+const [beans, articles, works, aboutItems] = await Promise.all([
   safely<Bean[]>(getAllBeans, []),
   safely<NoteArticle[]>(() => fetchNoteRSS(), []),
   safely<DisplayWork[]>(getDisplayWorks, []),
+  safely<AboutItem[]>(async () => (await getAllAbout()).contents, []),
 ]);
 
 // 直前に焼いた豆: 焙煎ログの新しい順に、いま出せる豆を探す。
@@ -177,15 +181,21 @@ const personalWorks = works
       </section>
     </div>
   </div>
+
+  <div id="about" class="top__about">
+    <h2 class="sr-only">About</h2>
+    <AboutSections items={aboutItems} />
+  </div>
 </Layout>
 
 <style>
-  /* 画面いっぱいの 1 枚。大きな字は名前だけ */
+  /* ほぼ画面いっぱいの 1 枚。大きな字は名前だけ。
+     下に About が続くとわかるよう、その見出しがのぞく分だけ空ける */
   .top {
     display: flex;
     flex: 1;
     flex-direction: column;
-    min-height: calc(100svh - var(--header-height));
+    min-height: calc(100svh - var(--header-height) - 4.5rem);
     overflow: hidden;
   }
 
@@ -235,7 +245,9 @@ const personalWorks = works
 
   .top__info {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+    /* Writing の左端を、下の About の 2 列目（12 カラムの 4 本目）にそろえる */
+    grid-template-columns: calc(25% - 1.5rem) minmax(0, 1fr);
     gap: 2rem;
     padding: 2rem var(--page-pad);
   }
