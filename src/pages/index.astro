@@ -1,8 +1,8 @@
 ---
 /**
  * トップページ。1 枚のポスターとして 1 画面に収める（2026-12-30）。
- * 上の砂色に直前に焼いた豆、下の墨に名前・SNS・つくったもの・書いたもの。
- * 豆の国名を絵にして、Beans の帯と同じように面の境目に立たせる。
+ * 上の砂色に名前と、書いたもの・つくったもの・SNS。
+ * 下に、直前に焼いた豆を Beans と同じ組みの帯 1 本で添える。
  * 写真・曲・自己紹介の文・焙煎カーブは載せない。
  */
 import Layout from "../layouts/Layout.astro";
@@ -21,7 +21,8 @@ import { getDisplayWorks, type DisplayWork } from "../lib/works";
 import { getRoastLogs } from "../lib/roast-logs";
 import { beanRoasts } from "../lib/utils/bean-roasts";
 import { withoutCountry, withoutProcess } from "../lib/utils/bean-name";
-import { posterWordEm } from "../lib/utils/poster-word";
+import { flavorField } from "../lib/utils/flavor-field";
+import { posterWordInk } from "../lib/utils/poster-word";
 import FlavorWords from "../components/shared/flavor/FlavorWords.astro";
 
 // --- データ ---------------------------------------------------------------
@@ -58,6 +59,8 @@ const roastingRoasts = roasting ? beanRoasts(roasting) : [];
 const roastingNotes = (roastingRoasts[0]?.notes ?? []).filter(
   (note) => note.kind === "flavor",
 );
+/** 帯に乗ったときに開く、味の色の面 */
+const field = flavorField(roastingNotes);
 
 /** 国名は絵として大きく出すので、名前からは外す。精製も豆のページに任せる */
 const country = roasting
@@ -70,8 +73,16 @@ const beanName = roasting
     )
   : "";
 
+/** 国名の文字サイズは Beans と同じ。いちばん長い国名の幅から決める */
+const longestWord = Math.max(
+  3,
+  ...beans
+    .flatMap((bean) => toArray(bean.country))
+    .map((code) => posterWordInk(countryLabel(code).label).em),
+);
+
 // 低い画面とスマホでは CSS で減らす
-const LIST_MAX = 9;
+const LIST_MAX = 10;
 const latestArticles = articles.slice(0, LIST_MAX);
 
 // 自分でつくったもの。このサイト自身は、いま見ているページなので出さない
@@ -82,34 +93,32 @@ const personalWorks = works
 ---
 
 <Layout title="takum1.me" hideFooter>
-  <div class="top" style={`--page-word-em: ${posterWordEm(country)}`}>
-    {
-      roasting && (
-        <div class="top__sky">
-          <a class="top__bean link-row" href={beanPath(roasting)}>
-            <h2
-              class:list={[
-                "top__name link-title",
-                { "is-long": beanName.length > 10 },
-              ]}
-            >
-              <span class="sr-only">{country}</span>
-              {beanName}
-            </h2>
-            <FlavorWords notes={roastingNotes} max={3} />
-          </a>
-          <p class="top__word poster-word" aria-hidden="true">
-            {[...country.toUpperCase()].map((letter) => (
-              <span>{letter}</span>
-            ))}
-          </p>
-        </div>
-      )
-    }
-
-    <div class="top__info tone-ground">
-      <section class="top__me">
-        <h1 class="top__takum1">takum1</h1>
+  <div class="top">
+    <div class="top__me">
+      <h1 class="top__takum1 poster-word">takum1</h1>
+      <div class="top__info">
+        <section class="top__writing">
+          <h2 class="grid-heading">Writing</h2>
+          <ul class="top__posts">
+            {
+              latestArticles.map((article) => (
+                <li>
+                  <a
+                    class="top__post link-row"
+                    href={article.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span class="top__date">
+                      {formatDotDate(article.pubDate)}
+                    </span>
+                    <span class="link-title">{article.title}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
         <dl class="top__rows">
           <dt class="grid-heading">Links</dt>
           <dd>
@@ -146,39 +155,50 @@ const personalWorks = works
             )
           }
         </dl>
-      </section>
-
-      <section class="top__writing">
-        <h2 class="grid-heading">Writing</h2>
-        <ul class="top__posts">
-          {
-            latestArticles.map((article) => (
-              <li>
-                <a
-                  class="top__post link-row"
-                  href={article.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span class="top__date">
-                    {formatDotDate(article.pubDate)}
-                  </span>
-                  <span class="link-title">{article.title}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
+      </div>
     </div>
+
+    {
+      roasting && (
+        <a
+          class="top__bean link-row tone-ground"
+          href={beanPath(roasting)}
+          style={[
+            `--page-word-em: ${longestWord}`,
+            `--page-word-left: ${posterWordInk(country).left}`,
+            field && `--color-field-ink: ${field.ink}`,
+          ]
+            .filter(Boolean)
+            .join("; ")}
+        >
+          {field && (
+            <span class="top__fields" aria-hidden="true">
+              {field.colors.map((color) => (
+                <span style={`background: ${color}`} />
+              ))}
+            </span>
+          )}
+          <span class="top__word poster-word" aria-hidden="true">
+            {country.toUpperCase()}
+          </span>
+          <span class="top__row">
+            <h2 class="top__name link-title">
+              <span class="sr-only">{country}</span>
+              {beanName}
+            </h2>
+            <FlavorWords notes={roastingNotes} max={3} />
+          </span>
+        </a>
+      )
+    }
   </div>
 </Layout>
 
 <style>
-  /* 画面いっぱいの 1 枚。国名は幅いっぱいまで広げるが、低い画面では高さで
-     止め、足りない幅は字間を均等に開けて埋める */
+  /* 画面いっぱいの 1 枚。Beans と同じ 2 列の帯を 2 本重ね、大きな字は
+     どちらも左の列で帯の底に立たせる */
   .top {
-    --page-word-size: min(102vw / var(--page-word-em), 50svh);
+    --page-word-width: min(44vw, 52rem);
 
     display: flex;
     flex: 1;
@@ -187,78 +207,43 @@ const personalWorks = works
     overflow: hidden;
   }
 
-  /* 国名を面の境目に立たせ、その上に豆の名前と味を 1 行で置く */
-  .top__sky {
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-top: 0.5rem;
-  }
-
+  .top__me,
   .top__bean {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 2rem;
+    display: grid;
+    grid-template-columns:
+      calc(var(--page-word-width) - var(--page-pad))
+      minmax(0, 1fr);
+    gap: 1.5rem;
     padding-inline: var(--page-pad);
   }
 
-  .top__word {
-    display: flex;
-    justify-content: space-between;
-
-    /* 左右の端の字を少しだけ断ち切る */
-    margin-inline: calc(var(--page-word-size) * -0.05);
-    font-size: var(--page-word-size);
-    letter-spacing: 0;
-    white-space: pre;
+  .top__me {
+    flex: 1 0 auto;
   }
 
-  .top__name {
-    color: var(--color-brick);
-    font-size: clamp(2.5rem, 7.1svh, 4rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-
-  .top__name.is-long {
-    font-size: 1.75rem;
+  /* 「takum1」の見えている幅は 3.15em */
+  .top__takum1 {
+    align-self: end;
+    margin-left: calc(var(--page-pad) * -1);
+    font-size: calc(var(--page-word-width) / 3.15);
   }
 
   .top__info {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2rem;
-    padding: 2rem var(--page-pad);
-  }
-
-  /* 名前を Writing の頭に、リンクを最後の記事にそろえる */
-  .top__me {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 2rem;
+    padding-block: 1.5rem 2rem;
   }
 
   .top__info a {
     min-width: 1.5rem;
   }
 
-  .top__takum1 {
-    margin-bottom: 0.875rem;
-    font-size: 5.75rem;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-
   .top__rows {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: 0.25rem 1.75rem;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.25rem 0;
     align-items: baseline;
     margin: 0;
   }
@@ -288,57 +273,120 @@ const personalWorks = works
     font-variant-numeric: tabular-nums;
   }
 
+  /* --- 直前に焼いた豆の帯 ----------------------------------------------- */
+  .top__bean {
+    position: relative;
+    align-items: center;
+    min-height: 19svh;
+    padding-top: 1.125rem;
+    isolation: isolate;
+    transition: color 200ms;
+  }
+
+  .top__word {
+    align-self: end;
+    margin-left: calc(var(--page-pad) * -1 - var(--page-word-left) * 1em);
+    transition: color 200ms;
+    font-size: calc(var(--page-word-width) / var(--page-word-em));
+  }
+
+  .top__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-bottom: 1.125rem;
+  }
+
+  .top__name {
+    font-size: clamp(1.2rem, 1.5vw, 1.45rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  /* 乗ると、Beans と同じように味の色が帯いっぱいに開く */
+  .top__fields {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    clip-path: inset(50% 0);
+    transition: clip-path 420ms var(--ease-out);
+  }
+
+  .top__fields > * {
+    flex: 1;
+  }
+
+  .top__bean:focus-visible .top__fields {
+    clip-path: inset(0);
+  }
+
+  .top__bean:focus-visible {
+    --color-ink: var(--color-field-ink);
+    --color-letter: var(--color-field-ink);
+
+    color: var(--color-field-ink);
+  }
+
+  @media (hover: hover) {
+    .top__bean:hover .top__fields {
+      clip-path: inset(0);
+    }
+
+    .top__bean:hover {
+      --color-ink: var(--color-field-ink);
+      --color-letter: var(--color-field-ink);
+
+      color: var(--color-field-ink);
+    }
+  }
+
   /* 低い画面では、1 画面に収まる数まで記事を減らす */
-  @media (width > 48rem) and (height < 56rem) {
-    .top__takum1 {
-      margin-bottom: 0.5rem;
-      font-size: 4rem;
-    }
-
-    .top__info {
-      padding-block: 1.5rem;
-    }
-
-    .top__posts li:nth-child(n + 8) {
+  @media (width > 48rem) and (height < 46rem) {
+    .top__posts li:nth-child(n + 9) {
       display: none;
     }
   }
 
-  @media (width > 48rem) and (height < 49rem) {
-    .top__posts li:nth-child(n + 7) {
-      display: none;
-    }
-  }
-
-  @media (width > 48rem) and (height < 44rem) {
-    .top__posts li:nth-child(n + 6) {
-      display: none;
-    }
-  }
-
-  /* --- スマホ: 絵を上に置き、情報は下の墨の面に縦に並べる --------------- */
+  /* --- スマホ: 1 列にして、上から順に読む ------------------------------- */
   @media (width <= 48rem) {
     .top {
-      --page-word-size: calc(102vw / var(--page-word-em));
+      --page-word-width: min(100vw, 34rem);
     }
 
-    .top__name {
-      font-size: 2.5rem;
+    .top__me,
+    .top__bean {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .top__takum1 {
+      align-self: start;
+      margin-top: 1rem;
     }
 
     .top__info {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2.5rem;
-      padding-top: 1.5rem;
       padding-bottom: 3rem;
     }
 
-    .top__takum1 {
-      font-size: 4rem;
+    /* 国名の上に豆の名前を置き、国名を画面の底に立たせる */
+    .top__bean {
+      padding-top: 1.5rem;
+    }
+
+    .top__row {
+      order: -1;
+      padding-bottom: 0;
+    }
+
+    .top__name {
+      font-size: 1.5rem;
     }
 
     .top__rows {
-      column-gap: 1.25rem;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
     }
 
     .top__rows dd {
